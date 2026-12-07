@@ -1,0 +1,149 @@
+# Etapa J (D12): el stack completo de STEP en contenedores. Spec: specs/014-compose/. Comandos: infra/compose/README.md.
+# Núcleo: postgres + migrate + lms-mock + step. Perfiles opcionales: `observabilidad` (mlflow) e `ingesta` (carga de políticas).
+# Los secretos NO están aquí: llegan por `env_file` (.env, ignorado por git; o STEP_ENV_FILE). Solo nombres en .env.example.
+# Todo puerto se publica en 127.0.0.1 y en puertos distintos a los del desarrollo (3000, 5055, 5433) para convivir con él.
+
+name: step
+
+services:
+  postgres:
+    # D12/D13: Postgres 17 con pgvector, el mismo motor que en desarrollo.
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      # D38: roles.sql crea step_owner/step_app/step_ingesta/step_audit sin contraseña (como el clúster de desarrollo), así que el acceso
+      # es `trust`. Es aceptable solo porque la red `step` es privada del proyecto y el puerto publicado es 127.0.0.1 (nunca 0.0.0.0).
+      # Descartado: contraseñas por rol, que exigirían cambiar roles.sql y las pruebas de db/ (desviación anotada en la evidencia).
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:${STEP_PUBLISH_PG:-5434}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [step]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  migrate:
+    # Un solo uso: db/migrate.ts con el usuario administrativo (roles, base, extensión) y luego como step_owner.
+    build:
+      context: ./db
+      dockerfile: Dockerfile
+    environment:
+      STEP_DB_HOST: postgres
+      STEP_DB_PORT: "5432"
+      STEP_DB_NAME: step
+      STEP_DB_ADMIN_USER: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [step]
+    restart: "no"
+
+  lms-mock:
+    build:
+      context: .
+      dockerfile: services/lms-mock/Dockerfile
+    env_file:
+      - path: ${STEP_ENV_FILE:-.env}   # LMS_SERVICE_KEY
+        required: false
+    ports:
+      - "127.0.0.1:${STEP_PUBLISH_LMS:-3101}:3100"
+    networks: [step]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3100/v1/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  step:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - path: ${STEP_ENV_FILE:-.env}   # LMS_SERVICE_KEY, AUTH_SECRET, AUTH_GOOGLE_*, DEEPSEEK_API_KEY, GROQ_API_KEY, JEV_API_KEY, STEP_HASH_SAL
+        required: false
+    environment:
+      # D41: la puerta de pruebas no existe en producción; no se define STEP_TEST_AUTH y NODE_ENV=production viene de la imagen.
+      DATABASE_URL: postgres://step_app@postgres:5432/step
+      LMS_BASE_URL: http://lms-mock:3100
+      # Ollama queda en el host (bge-m3); si no responde, la búsqueda sigue solo por texto.
+      EMBEDDINGS_URL: http://host.docker.internal:11434
+      AUTH_URL: ${AUTH_URL:-http://127.0.0.1:3001}
+      AUTH_TRUST_HOST: "true"
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-}
+      MLFLOW_EXPERIMENT_ID: ${MLFLOW_EXPERIMENT_ID:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${STEP_PUBLISH_WEB:-3001}:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      lms-mock:
+        condition: service_healthy
+    networks: [step]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/salud >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+    restart: unless-stopped
+
+  mlflow:
+    # D29: servidor de trazas con SQLite en un volumen. En el host sigue siendo scripts/mlflow.sh (5055); aquí 5056.
+    # Para que step le envíe trazas: MLFLOW_TRACKING_URI=http://mlflow:5000 y MLFLOW_EXPERIMENT_ID (ver el README).
+    profiles: [observabilidad]
+    image: ghcr.io/mlflow/mlflow:v3.18.0
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000 --workers 1
+      --backend-store-uri sqlite:////mlflow/mlflow.db --default-artifact-root /mlflow/artifacts
+    ports:
+      - "127.0.0.1:${STEP_PUBLISH_MLFLOW:-5056}:5000"
+    volumes:
+      - mlflow:/mlflow
+    networks: [step]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5000/health').status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  ingesta:
+    # Bajo demanda: docker compose --profile ingesta run --rm ingesta   (carga corpus/ con el rol step_ingesta, D38)
+    profiles: [ingesta]
+    build:
+      context: ./services/ingesta
+      dockerfile: Dockerfile
+    environment:
+      STEP_DB_HOST: postgres
+      STEP_DB_PORT: "5432"
+      STEP_DB_NAME: step
+      STEP_INGESTA_DB_USER: step_ingesta
+      OLLAMA_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: ["ingesta", "cargar", "corpus/"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [step]
+    restart: "no"
+
+networks:
+  # Red propia del proyecto. Descartado: `internal: true`, que impediría publicar 5434 y 3101 en 127.0.0.1.
+  step: {}
+
+volumes:
+  pgdata:
+  mlflow:

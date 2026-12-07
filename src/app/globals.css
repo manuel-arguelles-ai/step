@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* Paleta STEP (contrastes medidos en docs/diseno.md). Azul institucional para confianza, dorado para logros y llamadas a la acción,
+   neutros cálidos de papel para que no se sienta un banco. */
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --color-tinta: #1f2430;
+  --color-tinta-suave: #5b6170;
+  --color-papel: #faf7f2;
+  --color-superficie: #ffffff;
+  --color-linea: #e8e1d5;
+  --color-linea-fuerte: #8c8577;
+
+  --color-step-900: #0f2445;
+  --color-step-800: #142c52;
+  --color-step-700: #1b3a6b;
+  --color-step-100: #e8eef7;
+  --color-step-50: #f3f6fb;
+
+  --color-oro-500: #e0a526;
+  --color-oro-300: #f2c25b;
+  --color-oro-100: #fcf1dc;
+  --color-oro-tinta: #2a1f05;
+  --color-oro-texto: #6e4a0e;
+
+  --color-ok: #2f7d4f;
+  --color-ok-texto: #1e5e3a;
+  --color-ok-suave: #e6f2ea;
+  --color-alerta: #a8741a;
+  --color-alerta-texto: #6e4a0e;
+  --color-alerta-suave: #fcf1dc;
+  --color-error: #b3392f;
+  --color-error-texto: #8e2a22;
+  --color-error-suave: #fbe9e7;
+  --color-justificada: #5b6b85;
+  --color-gris-ficha: #ece8e1; /* ficha «–» de la libreta (spec 015): no rindió, sin alarma */
+
+  --radius-tarjeta: 14px;
+  --shadow-tarjeta: 0 1px 2px rgb(31 36 48 / 0.06), 0 4px 14px -6px rgb(31 36 48 / 0.10);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-papel); color: var(--color-tinta); }
+  /* Foco visible en todo control: azul institucional con separación, contraste 10,5:1 sobre el papel. */
+  :focus-visible { outline: 3px solid var(--color-step-700); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: var(--color-oro-300); color: var(--color-oro-tinta); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+@keyframes punto { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+.punto-escribiendo { animation: punto 1.2s infinite ease-in-out; }
+.punto-escribiendo:nth-child(2) { animation-delay: 0.15s; }
+.punto-escribiendo:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes brillo { 0% { background-position: -200px 0; } 100% { background-position: calc(200px + 100%) 0; } }
+.esqueleto { background: linear-gradient(90deg, #efe9df 0px, #f7f3ec 80px, #efe9df 160px); background-size: 200px 100%; animation: brillo 1.3s infinite linear; }

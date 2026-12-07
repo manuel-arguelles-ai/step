@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "LMS simulado: cómo sirve los datos",
+    "subtitle": "De una semilla determinista a la API /v1 y al conector validado de step.",
+    "output": "lms.dataflow.html",
+    "viewBox": [
+      1080,
+      600
+    ],
+    "animation": "none",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "all",
+      "entries": {
+        "default": {
+          "label": "flujo de datos"
+        },
+        "emphasis": {
+          "label": "camino principal"
+        },
+        "security": {
+          "label": "control de acceso"
+        },
+        "dashed": {
+          "label": "opcional o asíncrono"
+        },
+        "database": {
+          "label": "almacén"
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "label": "Semilla"
+    },
+    {
+      "label": "Siembra"
+    },
+    {
+      "label": "Almacén"
+    },
+    {
+      "label": "API HTTP v1"
+    },
+    {
+      "label": "Conector de step"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dataset",
+      "type": "backend",
+      "label": "dataset.ts",
+      "sublabel": "buildDataset puro",
+      "stage": 0,
+      "row": 0,
+      "tag": "SEED 20260301"
+    },
+    {
+      "id": "cuentas",
+      "type": "security",
+      "label": "Cuentas de prueba",
+      "sublabel": "archivo local",
+      "stage": 0,
+      "row": 2,
+      "tag": "D36 · local"
+    },
+    {
+      "id": "seed",
+      "type": "backend",
+      "label": "seed.ts",
+      "sublabel": "createMany",
+      "stage": 1,
+      "row": 1,
+      "tag": "digest SHA-256"
+    },
+    {
+      "id": "sqlite",
+      "type": "database",
+      "label": "SQLite (Prisma)",
+      "sublabel": "13 modelos",
+      "stage": 2,
+      "row": 1,
+      "tag": "base propia"
+    },
+    {
+      "id": "clave",
+      "type": "security",
+      "label": "Clave de servicio",
+      "sublabel": "x-service-key",
+      "stage": 3,
+      "row": 0,
+      "tag": "401 si falta"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Controladores /v1",
+      "sublabel": "NestJS + Zod",
+      "stage": 3,
+      "row": 1,
+      "tag": "rutas /v1"
+    },
+    {
+      "id": "acceso",
+      "type": "security",
+      "label": "AccessService",
+      "sublabel": "x-guardian-id",
+      "stage": 3,
+      "row": 2,
+      "tag": "403 alumno ajeno"
+    },
+    {
+      "id": "conector",
+      "type": "frontend",
+      "label": "src/modules/lms",
+      "sublabel": "cliente HTTP + Zod",
+      "stage": 4,
+      "row": 1,
+      "tag": "módulo único"
+    }
+  ],
+  "flows": [
+    {
+      "from": "dataset",
+      "to": "seed",
+      "label": "Dataset",
+      "classification": "mismo digest",
+      "variant": "emphasis",
+      "route": "auto"
+    },
+    {
+      "from": "cuentas",
+      "to": "seed",
+      "label": "correos",
+      "classification": "si existe",
+      "variant": "dashed",
+      "route": "auto"
+    },
+    {
+      "from": "seed",
+      "to": "sqlite",
+      "label": "filas",
+      "classification": "idempotente",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "sqlite",
+      "to": "api",
+      "label": "consultas Prisma",
+      "classification": "alumno, notas…",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "clave",
+      "to": "api",
+      "label": "pasa",
+      "classification": "solo /v1/health libre",
+      "variant": "security",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "acceso",
+      "to": "api",
+      "label": "valida",
+      "classification": "403 / 400",
+      "variant": "security",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "api",
+      "to": "conector",
+      "label": "JSON /v1",
+      "classification": "validado con Zod",
+      "variant": "emphasis",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Semilla determinista",
+      "items": [
+        "Sembrar dos veces, aunque sea en bases distintas, da el mismo digest SHA-256",
+        "40 alumnos, 34 apoderados, 6 cursos, año 2026",
+        "El archivo de cuentas de prueba reemplaza correos y no se versiona"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Rutas reales (GET salvo indicación)",
+      "items": [
+        "/v1/health (sin clave) · /v1/guardians?email= · /v1/guardians/:id/students",
+        "/v1/students/:id y /courses · /attendance · /grades · /assessments · /conduct · /teacher-comments",
+        "POST y GET /v1/students/:id/absence-justifications · PATCH /v1/absence-justifications/:id",
+        "POST y GET /v1/students/:id/messages"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Guardas",
+      "items": [
+        "Sin clave de servicio correcta: 401 antes de cualquier ruta",
+        "Con x-role apoderado, x-guardian-id es obligatorio (400)",
+        "Si el alumno no es hijo de ese apoderado: 403; el portal decide además con RLS",
+        "Cuerpos de más de 100 KB: 413"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Quién consume el conector",
+      "items": [
+        "Agente, portal, autenticación y servidor MCP entran al LMS por src/modules/lms",
+        "El conector manda x-service-key, x-role y x-guardian-id y rechaza lo que no cumple el contrato"
+      ]
+    }
+  ]
+}

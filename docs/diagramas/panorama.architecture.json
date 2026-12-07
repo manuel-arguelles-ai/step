@@ -1,0 +1,485 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "STEP: panorama de arquitectura",
+    "subtitle": "Tres servicios, una base con roles separados y proveedores externos. Datos 100 % simulados.",
+    "output": "panorama.architecture.html",
+    "quality_profile": "showcase",
+    "animation": "none"
+  },
+  "components": [
+    {
+      "id": "padre",
+      "type": "external",
+      "label": "Padre / secretaría",
+      "sublabel": "navegador",
+      "pos": [
+        30,
+        330
+      ],
+      "size": [
+        140,
+        64
+      ]
+    },
+    {
+      "id": "step",
+      "type": "frontend",
+      "label": "step",
+      "sublabel": "Next.js + agente",
+      "pos": [
+        240,
+        330
+      ],
+      "size": [
+        150,
+        70
+      ],
+      "tag": "portal :3000"
+    },
+    {
+      "id": "lms",
+      "type": "backend",
+      "label": "lms-mock",
+      "sublabel": "NestJS + Prisma + SQLite",
+      "pos": [
+        500,
+        130
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": ":3100"
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "Postgres 17 + pgvector",
+      "sublabel": "RLS · roles D38",
+      "pos": [
+        500,
+        330
+      ],
+      "size": [
+        150,
+        70
+      ],
+      "tag": "step_app / step_ingesta"
+    },
+    {
+      "id": "mlflow",
+      "type": "backend",
+      "label": "MLflow",
+      "sublabel": "trazas OTLP",
+      "pos": [
+        500,
+        530
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": ":5055"
+    },
+    {
+      "id": "mcp",
+      "type": "backend",
+      "label": "Servidor MCP",
+      "sublabel": "services/mcp · stdio",
+      "pos": [
+        720,
+        130
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "lectura + solicitudes"
+    },
+    {
+      "id": "ingesta",
+      "type": "backend",
+      "label": "ingesta",
+      "sublabel": "Python · CLI",
+      "pos": [
+        720,
+        330
+      ],
+      "size": [
+        150,
+        70
+      ],
+      "tag": "políticas PDF"
+    },
+    {
+      "id": "ollama",
+      "type": "backend",
+      "label": "Ollama · bge-m3",
+      "sublabel": "embeddings 1024-d",
+      "pos": [
+        720,
+        530
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": ":11434"
+    },
+    {
+      "id": "modelo",
+      "type": "cloud",
+      "label": "DeepSeek / Groq",
+      "sublabel": "modelo del agente",
+      "pos": [
+        960,
+        90
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "principal + respaldo"
+    },
+    {
+      "id": "jev",
+      "type": "cloud",
+      "label": "Jev",
+      "sublabel": "enrutador de intención",
+      "pos": [
+        960,
+        210
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "google",
+      "type": "security",
+      "label": "Google",
+      "sublabel": "inicio de sesión",
+      "pos": [
+        960,
+        450
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "Auth.js"
+    },
+    {
+      "id": "resend",
+      "type": "cloud",
+      "label": "Resend",
+      "sublabel": "correo a secretaría",
+      "pos": [
+        960,
+        570
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "simulado por defecto"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Navegador",
+      "wraps": [
+        "padre"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Máquina local (127.0.0.1)",
+      "wraps": [
+        "step",
+        "lms",
+        "pg",
+        "mlflow",
+        "mcp",
+        "ingesta",
+        "ollama"
+      ],
+      "pad": 24
+    },
+    {
+      "kind": "security-group",
+      "label": "Proveedores externos",
+      "wraps": [
+        "modelo",
+        "jev",
+        "google",
+        "resend"
+      ],
+      "pad": 24
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "padre",
+      "to": "step",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c2",
+      "from": "step",
+      "to": "lms",
+      "label": "HTTP v1 + Zod",
+      "variant": "emphasis",
+      "labelAt": [
+        458,
+        150
+      ],
+      "via": [
+        [
+          415,
+          365
+        ],
+        [
+          415,
+          162
+        ]
+      ],
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "c3",
+      "from": "step",
+      "to": "pg",
+      "label": "SQL (RLS)",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        458,
+        350
+      ]
+    },
+    {
+      "id": "c4",
+      "from": "step",
+      "to": "mlflow",
+      "label": "OTLP",
+      "variant": "dashed",
+      "labelAt": [
+        458,
+        548
+      ],
+      "via": [
+        [
+          415,
+          365
+        ],
+        [
+          415,
+          562
+        ]
+      ],
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "c5",
+      "from": "mcp",
+      "to": "lms",
+      "label": "HTTP v1",
+      "route": "straight"
+    },
+    {
+      "id": "c6",
+      "from": "ingesta",
+      "to": "pg",
+      "label": "inserta",
+      "route": "straight"
+    },
+    {
+      "id": "c7",
+      "from": "ingesta",
+      "to": "ollama",
+      "label": "embed",
+      "route": "orthogonal-v",
+      "labelAt": [
+        750,
+        465
+      ]
+    },
+    {
+      "id": "c8",
+      "from": "step",
+      "to": "ollama",
+      "label": "embed de la consulta",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [
+        [
+          315,
+          650
+        ],
+        [
+          795,
+          650
+        ]
+      ],
+      "labelAt": [
+        560,
+        650
+      ]
+    },
+    {
+      "id": "c9",
+      "from": "step",
+      "to": "modelo",
+      "label": "LLM",
+      "fromSide": "top",
+      "toSide": "top",
+      "via": [
+        [
+          315,
+          50
+        ],
+        [
+          1035,
+          50
+        ]
+      ],
+      "labelAt": [
+        990,
+        50
+      ]
+    },
+    {
+      "id": "c10",
+      "from": "step",
+      "to": "jev",
+      "label": "intención",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "left",
+      "via": [
+        [
+          315,
+          50
+        ],
+        [
+          915,
+          50
+        ],
+        [
+          915,
+          242
+        ]
+      ],
+      "labelAt": [
+        915,
+        150
+      ]
+    },
+    {
+      "id": "c11",
+      "from": "step",
+      "to": "google",
+      "label": "OAuth",
+      "variant": "security",
+      "fromSide": "bottom",
+      "toSide": "left",
+      "via": [
+        [
+          315,
+          700
+        ],
+        [
+          915,
+          700
+        ],
+        [
+          915,
+          482
+        ]
+      ],
+      "labelAt": [
+        915,
+        600
+      ]
+    },
+    {
+      "id": "c12",
+      "from": "step",
+      "to": "resend",
+      "label": "correo",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [
+        [
+          315,
+          700
+        ],
+        [
+          1035,
+          700
+        ]
+      ],
+      "labelAt": [
+        1035,
+        700
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Camino principal",
+      "items": [
+        "El padre entra por step (Google o puerta de pruebas)",
+        "step lee notas y asistencia del LMS solo por el conector HTTP",
+        "Solicitudes, chat y registro de decisiones viven en Postgres"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Frontera de datos",
+      "items": [
+        "Solo src/modules/lms conoce el LMS (ADR 0001)",
+        "El LMS responde 403 si el alumno no es del apoderado",
+        "Postgres: RLS forzada y roles step_app, step_ingesta, step_audit, step_owner"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Políticas (RAG)",
+      "items": [
+        "ingesta carga PDF con embeddings bge-m3 a Postgres",
+        "step busca con buscar_hibrido y reordena con un reranker LLM",
+        "Sin Ollama, la búsqueda sigue solo por texto"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Modelos y trazas",
+      "items": [
+        "DeepSeek principal, Groq de respaldo",
+        "Jev solo clasifica la intención",
+        "Cada turno deja una traza OTLP en MLflow"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Correo",
+      "items": [
+        "Aviso a secretaría y resumen semanal por Resend",
+        "Simulado por defecto"
+      ]
+    }
+  ]
+}

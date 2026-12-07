@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "incremental": false, "plugins": [] },
+  "include": ["./**/*.ts", "../src/**/*.ts", "../db/migrate.ts"],
+  "exclude": ["../node_modules", "../services", "../.pgdata"]
+}

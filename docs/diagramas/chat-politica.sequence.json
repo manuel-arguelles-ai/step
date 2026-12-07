@@ -1,0 +1,486 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Chat: pregunta de política",
+    "output": "chat-politica.sequence.html",
+    "column_fit": "spread",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "ruta",
+        "label": "Jev y bucle",
+        "focus": [
+          "padre",
+          "portal",
+          "jev",
+          "agente",
+          "modelo"
+        ],
+        "note": "Jev da la pista y el modelo pide la herramienta de políticas."
+      },
+      {
+        "id": "busca",
+        "label": "Búsqueda y reranking",
+        "focus": [
+          "herr",
+          "emb",
+          "pg",
+          "modelo"
+        ],
+        "note": "Vector y texto con RRF, luego reranking listwise."
+      },
+      {
+        "id": "cita",
+        "label": "Cita y rastro",
+        "focus": [
+          "agente",
+          "portal",
+          "padre",
+          "log"
+        ],
+        "note": "La respuesta cita título y versión vigente."
+      },
+      {
+        "id": "sinrespaldo",
+        "label": "Sin respaldo",
+        "focus": [
+          "herr",
+          "agente",
+          "portal",
+          "padre"
+        ],
+        "note": "Sin política vigente el agente se abstiene y escala."
+      }
+    ],
+    "viewBox": [
+      1060,
+      1202
+    ]
+  },
+  "participants": [
+    {
+      "id": "padre",
+      "type": "external",
+      "label": "Padre",
+      "sublabel": "chat"
+    },
+    {
+      "id": "portal",
+      "type": "backend",
+      "label": "Portal",
+      "sublabel": "ruta de chat"
+    },
+    {
+      "id": "jev",
+      "type": "backend",
+      "label": "Jev",
+      "sublabel": "intención"
+    },
+    {
+      "id": "agente",
+      "type": "backend",
+      "label": "Agente",
+      "sublabel": "bucle"
+    },
+    {
+      "id": "modelo",
+      "type": "cloud",
+      "label": "DeepSeek",
+      "sublabel": "y reranker"
+    },
+    {
+      "id": "herr",
+      "type": "backend",
+      "label": "Tools",
+      "sublabel": "recuperador"
+    },
+    {
+      "id": "emb",
+      "type": "cloud",
+      "label": "Ollama",
+      "sublabel": "bge-m3"
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "buscar_hibrido"
+    },
+    {
+      "id": "log",
+      "type": "messagebus",
+      "label": "Rastro",
+      "sublabel": "decision_log"
+    }
+  ],
+  "segments": [
+    {
+      "from": 164,
+      "to": 376,
+      "label": "Jev y bucle"
+    },
+    {
+      "from": 385,
+      "to": 539,
+      "label": "Búsqueda híbrida"
+    },
+    {
+      "from": 548,
+      "to": 673,
+      "label": "Reranking (D42)"
+    },
+    {
+      "from": 682,
+      "to": 836,
+      "label": "Respuesta con cita"
+    },
+    {
+      "from": 845,
+      "to": 912,
+      "label": "Si el reranking falla"
+    },
+    {
+      "from": 921,
+      "to": 1075,
+      "label": "Sin respaldo: abstención"
+    }
+  ],
+  "messages": [
+    {
+      "id": "chat",
+      "from": "padre",
+      "to": "portal",
+      "y": 190,
+      "label": "POST /api/chat",
+      "variant": "emphasis"
+    },
+    {
+      "id": "run",
+      "from": "portal",
+      "to": "agente",
+      "y": 219,
+      "label": "ejecutarAgente",
+      "variant": "emphasis"
+    },
+    {
+      "id": "jev",
+      "from": "agente",
+      "to": "jev",
+      "y": 248,
+      "label": "enrutar(pregunta)",
+      "variant": "default"
+    },
+    {
+      "id": "jev-r",
+      "from": "jev",
+      "to": "agente",
+      "y": 277,
+      "label": "políticas, 0,8+",
+      "variant": "return"
+    },
+    {
+      "id": "log-ruteo",
+      "from": "agente",
+      "to": "log",
+      "y": 306,
+      "label": "evento ruteo",
+      "variant": "dashed"
+    },
+    {
+      "id": "llm1",
+      "from": "agente",
+      "to": "modelo",
+      "y": 335,
+      "label": "generateText",
+      "variant": "default"
+    },
+    {
+      "id": "tc",
+      "from": "modelo",
+      "to": "agente",
+      "y": 364,
+      "label": "tool-call",
+      "variant": "return"
+    },
+    {
+      "id": "t-pol",
+      "from": "agente",
+      "to": "herr",
+      "y": 411,
+      "label": "buscar_politicas",
+      "variant": "emphasis"
+    },
+    {
+      "id": "emb",
+      "from": "herr",
+      "to": "emb",
+      "y": 440,
+      "label": "embeber(consulta)",
+      "variant": "default"
+    },
+    {
+      "id": "emb-r",
+      "from": "emb",
+      "to": "herr",
+      "y": 469,
+      "label": "vector 1024",
+      "variant": "return"
+    },
+    {
+      "id": "hib",
+      "from": "herr",
+      "to": "pg",
+      "y": 498,
+      "label": "buscar_hibrido (20)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "hib-r",
+      "from": "pg",
+      "to": "herr",
+      "y": 527,
+      "label": "RRF vigentes",
+      "variant": "return"
+    },
+    {
+      "id": "rr",
+      "from": "herr",
+      "to": "modelo",
+      "y": 574,
+      "label": "rerank listwise",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rr-r",
+      "from": "modelo",
+      "to": "herr",
+      "y": 603,
+      "label": "puntajes 0 a 3",
+      "variant": "return"
+    },
+    {
+      "id": "log-rr",
+      "from": "herr",
+      "to": "log",
+      "y": 632,
+      "label": "evento reranking",
+      "variant": "dashed"
+    },
+    {
+      "id": "frag",
+      "from": "herr",
+      "to": "agente",
+      "y": 661,
+      "label": "fragmentos citables",
+      "variant": "security"
+    },
+    {
+      "id": "llm2",
+      "from": "agente",
+      "to": "modelo",
+      "y": 708,
+      "label": "2.ª llamada",
+      "variant": "default"
+    },
+    {
+      "id": "txt",
+      "from": "modelo",
+      "to": "agente",
+      "y": 737,
+      "label": "texto con cita",
+      "variant": "return"
+    },
+    {
+      "id": "ver",
+      "from": "agente",
+      "to": "portal",
+      "y": 766,
+      "label": "texto verificado",
+      "variant": "security"
+    },
+    {
+      "id": "citas",
+      "from": "portal",
+      "to": "padre",
+      "y": 795,
+      "label": "texto + data-citas",
+      "variant": "return"
+    },
+    {
+      "id": "log-fin",
+      "from": "agente",
+      "to": "log",
+      "y": 824,
+      "label": "modelo y traza",
+      "variant": "dashed"
+    },
+    {
+      "id": "falla",
+      "from": "modelo",
+      "to": "herr",
+      "y": 871,
+      "label": "timeout o salida inválida",
+      "variant": "security"
+    },
+    {
+      "id": "rrf",
+      "from": "herr",
+      "to": "agente",
+      "y": 900,
+      "label": "orden RRF, degradado",
+      "variant": "return"
+    },
+    {
+      "id": "sin",
+      "from": "herr",
+      "to": "agente",
+      "y": 947,
+      "label": "sinResultados",
+      "variant": "security"
+    },
+    {
+      "id": "esc",
+      "from": "agente",
+      "to": "herr",
+      "y": 976,
+      "label": "escalar_a_persona",
+      "variant": "emphasis"
+    },
+    {
+      "id": "esc-r",
+      "from": "herr",
+      "to": "agente",
+      "y": 1005,
+      "label": "escalado: secretaría",
+      "variant": "return"
+    },
+    {
+      "id": "abst",
+      "from": "agente",
+      "to": "portal",
+      "y": 1034,
+      "label": "sin cita ni cifra",
+      "variant": "return"
+    },
+    {
+      "id": "deriva",
+      "from": "portal",
+      "to": "padre",
+      "y": 1063,
+      "label": "derivación a persona",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "portal",
+      "from": 184,
+      "to": 801,
+      "type": "backend"
+    },
+    {
+      "participant": "agente",
+      "from": 213,
+      "to": 830,
+      "type": "backend"
+    },
+    {
+      "participant": "jev",
+      "from": 242,
+      "to": 283,
+      "type": "backend"
+    },
+    {
+      "participant": "modelo",
+      "from": 329,
+      "to": 370,
+      "type": "cloud"
+    },
+    {
+      "participant": "modelo",
+      "from": 568,
+      "to": 609,
+      "type": "cloud"
+    },
+    {
+      "participant": "modelo",
+      "from": 702,
+      "to": 743,
+      "type": "cloud"
+    },
+    {
+      "participant": "herr",
+      "from": 405,
+      "to": 667,
+      "type": "backend"
+    },
+    {
+      "participant": "emb",
+      "from": 434,
+      "to": 475,
+      "type": "cloud"
+    },
+    {
+      "participant": "pg",
+      "from": 492,
+      "to": 533,
+      "type": "database"
+    },
+    {
+      "participant": "herr",
+      "from": 865,
+      "to": 906,
+      "type": "backend"
+    },
+    {
+      "participant": "herr",
+      "from": 941,
+      "to": 1011,
+      "type": "backend"
+    },
+    {
+      "participant": "agente",
+      "from": 941,
+      "to": 1040,
+      "type": "backend"
+    },
+    {
+      "participant": "portal",
+      "from": 1028,
+      "to": 1069,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Búsqueda híbrida",
+      "items": [
+        "buscar_hibrido filtra por vigencia antes de buscar y fusiona vector (bge-m3) y texto completo con RRF",
+        "Si Ollama no responde, el embedding es nulo y la búsqueda sigue solo por texto",
+        "Pide 20 candidatos y se queda con los mejores"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Reranking listwise (D42)",
+      "items": [
+        "Un solo llamado a DeepSeek puntúa 0 a 3 todos los candidatos, con salida validada con Zod",
+        "STEP_RERANKING=false lo apaga sin desplegar",
+        "Sin clave, error, salida inválida o 8 s: vuelve al orden RRF y la búsqueda no falla"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Cita o abstención",
+      "items": [
+        "Cada fragmento trae título, versión y vigencia; el texto va marcado como datos no confiables",
+        "Sin política vigente no hay respuesta inventada: se escala a una persona",
+        "El evento de reranking guarda ids y puntajes, nunca el texto del padre"
+      ]
+    }
+  ]
+}

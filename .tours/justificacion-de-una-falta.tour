@@ -1,0 +1,225 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "2 · Justificación de una falta",
+  "description": "Del «mi hijo faltó ayer por fiebre» a la falta marcada como justificada: el agente propone, el padre confirma, secretaría decide.",
+  "steps": [
+    {
+      "file": "src/modules/agent/herramientas.ts",
+      "line": 173,
+      "pattern": "if \\(d\\.justificacion === 'proponer'\\) \\{",
+      "title": "El agente solo propone",
+      "description": "En el portal, `solicitar_justificacion` no escribe: lee la asistencia de ese día y devuelve una propuesta con `requiereConfirmacionDelPadre`. Si el día no es falta, ya está justificada o ya está en revisión, lo dice en vez de proponer (D31). El agente nunca decide lo que le toca a una persona.\n\n**Pregunta probable:** ¿por qué no dejas que el agente registre la solicitud directamente si el padre ya dio fecha y motivo?",
+      "selection": {
+        "start": {
+          "line": 169,
+          "character": 1
+        },
+        "end": {
+          "line": 194,
+          "character": 10
+        }
+      }
+    },
+    {
+      "file": "src/modules/portal/chat.ts",
+      "line": 104,
+      "pattern": "// D31: en el portal la justificación solo se propone\\.",
+      "title": "El camino de escritura está cerrado en el chat",
+      "description": "Aunque el modelo intentara crear la solicitud, el repositorio que recibe el agente en el chat tiene `crearJustificacion` cerrado: lanza un error. El único camino que escribe es el clic del padre en otra ruta. Es una regla de seguridad en código, no en el prompt (D17).\n\n**Pregunta probable:** ¿qué impide que una inyección de prompt haga que el agente escriba?",
+      "selection": {
+        "start": {
+          "line": 104,
+          "character": 1
+        },
+        "end": {
+          "line": 111,
+          "character": 18
+        }
+      }
+    },
+    {
+      "file": "src/modules/portal/chat.ts",
+      "line": 61,
+      "pattern": "const propuestas = salidas\\('solicitar_justificacion'\\)",
+      "title": "La propuesta viaja como dato, no como texto",
+      "description": "`extraerTarjetas` arma la propuesta desde la salida de la herramienta y la manda como parte `data-propuesta` del stream. Así la tarjeta muestra exactamente lo que verificó el servidor, no una frase del modelo que habría que interpretar.\n\n**Pregunta probable:** ¿qué pasaría si el modelo escribe en su respuesta una fecha distinta de la propuesta?"
+    },
+    {
+      "file": "src/components/tarjetas-accion.tsx",
+      "line": 25,
+      "pattern": "export function TarjetaPropuesta\\(",
+      "title": "Tarjeta de confirmación",
+      "description": "La tarjeta muestra alumno, fecha y motivo y tiene un único botón «Enviar solicitud a secretaría». La clave de idempotencia se genera una vez por tarjeta y el botón se bloquea mientras envía: un doble clic o un reintento no crean dos solicitudes (D31, D33). El cuerpo lleva `confirmado: true`.\n\n**Pregunta probable:** ¿qué pasa si el padre hace doble clic con mala conexión?",
+      "selection": {
+        "start": {
+          "line": 25,
+          "character": 1
+        },
+        "end": {
+          "line": 35,
+          "character": 4
+        }
+      }
+    },
+    {
+      "file": "src/app/api/solicitudes/justificacion/route.ts",
+      "line": 5,
+      "pattern": "export const POST = \\(req: Request\\) => rutasPortal\\(\\)\\.confirmarJustificacion\\(req\\);",
+      "title": "Ruta de confirmación",
+      "description": "Otra ruta pasamanos hacia la fábrica del portal. Que la escritura viva en una ruta distinta del chat es lo que separa «el agente propone» de «el padre decide».\n\n**Pregunta probable:** ¿por qué una ruta aparte y no una acción dentro del stream del chat?"
+    },
+    {
+      "file": "src/modules/portal/rutas.ts",
+      "line": 106,
+      "pattern": "confirmarJustificacion: manejar\\('apoderado', async \\(s, req\\) => \\{",
+      "title": "Validación, sesión e idempotencia",
+      "description": "El cuerpo se valida con `CuerpoJustificacion` (estricto, con `confirmado: z.literal(true)`: sin él responde «requiere confirmación»). El contexto sale otra vez de la sesión y la escritura pasa por `Idempotencia` con una huella del contenido. El `traceId` que manda el navegador se ignora: el servidor usa uno propio para que el cliente no elija el rastro.\n\n**Pregunta probable:** ¿por qué el servidor ignora el traceId que manda la interfaz?",
+      "selection": {
+        "start": {
+          "line": 106,
+          "character": 1
+        },
+        "end": {
+          "line": 112,
+          "character": 8
+        }
+      }
+    },
+    {
+      "file": "src/modules/portal/idempotencia.ts",
+      "line": 17,
+      "pattern": "async ejecutar<T>\\(clave: string, fn: \\(\\) => Promise<T>, huella\\?: string\\): Promise<Resultado<T>> \\{",
+      "title": "Idempotencia con huella",
+      "description": "Guarda la promesa, no el resultado: dos clics simultáneos esperan la misma escritura. La clave queda atada a un hash del contenido; si llega la misma clave con otro cuerpo responde 422 y no escribe. Si la escritura falla, libera la clave para reintentar. Vive en memoria: alcanza para un proceso; con réplicas iría a una tabla con clave única.\n\n**Pregunta probable:** ¿cómo escalarías esto a varias réplicas?",
+      "selection": {
+        "start": {
+          "line": 17,
+          "character": 1
+        },
+        "end": {
+          "line": 33,
+          "character": 4
+        }
+      }
+    },
+    {
+      "file": "src/modules/portal/solicitudes.ts",
+      "line": 45,
+      "pattern": "export async function confirmarJustificacion\\(",
+      "title": "La justificación pendiente y su registro",
+      "description": "Resuelve al hijo por nombre contra la sesión (ajeno → 404, ambiguo → 400), crea la solicitud y registra `solicitud_creada` en `decision_log` con `confirmadaPor: 'apoderado'` (D28). Los errores del LMS se traducen a mensajes claros (no hay falta, ya justificada, ya existe).\n\n**Pregunta probable:** ¿quién figura como autor de la escritura en el registro, el agente o el padre?",
+      "selection": {
+        "start": {
+          "line": 45,
+          "character": 1
+        },
+        "end": {
+          "line": 57,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "src/modules/agent/solicitudes.ts",
+      "line": 30,
+      "pattern": "crearJustificacion: \\(ctx, d\\) =>",
+      "title": "Doble escritura en una transacción",
+      "description": "La solicitud vive en dos lugares a propósito: en `solicitudes` de step (RLS por apoderado, cola de secretaría, auditoría) y en el LMS (dueño de la asistencia). Dentro de una transacción con contexto de apoderado: comprueba el vínculo bajo RLS, crea en el LMS y guarda en step con el id del LMS y el `traceId`. Si el LMS rechaza, no queda nada en step (D31, D01).\n\n**Pregunta probable:** ¿qué pasa si el LMS responde bien pero falla el INSERT en step?",
+      "selection": {
+        "start": {
+          "line": 30,
+          "character": 1
+        },
+        "end": {
+          "line": 42,
+          "character": 10
+        }
+      }
+    },
+    {
+      "file": "services/lms-mock/src/justifications.controller.ts",
+      "line": 16,
+      "pattern": "@Post\\('students/:id/absence-justifications'\\)",
+      "title": "El LMS valida y crea pendiente",
+      "description": "El LMS comprueba que ese día sea falta, que no esté ya justificada y que no haya otra solicitud abierta. La justificación nace pendiente y la asistencia no se toca: sigue en falta hasta que secretaría apruebe (D31).\n\n**Pregunta probable:** ¿por qué la asistencia no cambia al crear la solicitud?",
+      "selection": {
+        "start": {
+          "line": 16,
+          "character": 1
+        },
+        "end": {
+          "line": 35,
+          "character": 4
+        }
+      }
+    },
+    {
+      "file": "src/components/panel-secretaria.tsx",
+      "line": 14,
+      "pattern": "async function decidir\\(decision: 'aprobada' \\| 'rechazada'\\) \\{",
+      "title": "Panel de secretaría",
+      "description": "Secretaría ve solo justificaciones (la RLS no le muestra mensajes ni feedback) y decide con un comentario obligatorio para el apoderado. Es el paso con una persona en el circuito (D19, D31).\n\n**Pregunta probable:** ¿podría un agente revisor reemplazar a secretaría en este paso?",
+      "selection": {
+        "start": {
+          "line": 14,
+          "character": 1
+        },
+        "end": {
+          "line": 25,
+          "character": 4
+        }
+      }
+    },
+    {
+      "file": "src/modules/portal/solicitudes.ts",
+      "line": 150,
+      "pattern": "export async function decidirJustificacion\\(",
+      "title": "Aprobación: step y LMS en la misma transacción",
+      "description": "Bloquea la fila con `for update`, exige que siga pendiente, cambia el estado en step y en la misma transacción se lo comunica al LMS; si el LMS rechaza, step hace rollback. Después registra `decision_secretaria` en `decision_log` con el `trace_id` de la solicitud: la decisión humana queda en el mismo rastro que la del agente (D28). El comentario no va al registro, solo que lo hubo (D36).\n\n**Pregunta probable:** ¿por qué registras después del commit y no dentro de la transacción?",
+      "selection": {
+        "start": {
+          "line": 150,
+          "character": 1
+        },
+        "end": {
+          "line": 173,
+          "character": 37
+        }
+      }
+    },
+    {
+      "file": "db/migrations/005_endurecimiento.sql",
+      "line": 11,
+      "pattern": "create or replace function solicitudes_maquina_estados\\(\\) returns trigger language plpgsql",
+      "title": "Máquina de estados en la base",
+      "description": "Las políticas RLS ven filas, no transiciones: este trigger mira OLD y NEW. Secretaría solo decide una justificación pendiente y no puede editar la carga; `decidida_por` y `decidida_en` los fija la base desde el rol del contexto, no el cliente (D19, D31, D38).\n\n**Pregunta probable:** ¿qué impide que alguien re-decida una justificación ya aprobada?",
+      "selection": {
+        "start": {
+          "line": 11,
+          "character": 1
+        },
+        "end": {
+          "line": 43,
+          "character": 8
+        }
+      }
+    },
+    {
+      "file": "services/lms-mock/src/justifications.controller.ts",
+      "line": 44,
+      "pattern": "@Patch\\('absence-justifications/:id'\\)",
+      "title": "El LMS marca la falta como justificada",
+      "description": "Solo el rol secretaría decide. La actualización es un compare-and-set (`status: 'pendiente'` en el WHERE) para que dos decisiones simultáneas no se pisen, y al aprobar cambia la asistencia a `falta_justificada` en la misma transacción.\n\n**Pregunta probable:** ¿cómo evitas una condición de carrera entre dos personas de secretaría?",
+      "selection": {
+        "start": {
+          "line": 44,
+          "character": 1
+        },
+        "end": {
+          "line": 63,
+          "character": 4
+        }
+      }
+    }
+  ]
+}

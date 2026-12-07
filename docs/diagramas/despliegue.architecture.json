@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "STEP: componentes de la solución agéntica y dónde viven",
+    "subtitle": "Cada componente en su lugar de despliegue: contenedores de Docker Compose, Ollama en el host y proveedores externos. S1 = solución agente, S2 = solución ingesta.",
+    "output": "despliegue.architecture.html",
+    "quality_profile": "standard",
+    "animation": "none",
+    "viewBox": [
+      1260,
+      760
+    ]
+  },
+  "components": [
+    {
+      "id": "google",
+      "type": "external",
+      "label": "Google",
+      "sublabel": "inicio de sesión OAuth",
+      "pos": [
+        1030,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "brand": "google-cloud"
+    },
+    {
+      "id": "jev",
+      "type": "external",
+      "label": "Jev",
+      "sublabel": "enrutador de intención",
+      "pos": [
+        1030,
+        170
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "deepseek",
+      "type": "external",
+      "label": "DeepSeek",
+      "sublabel": "modelo principal",
+      "pos": [
+        1030,
+        280
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "brand": "deepseek"
+    },
+    {
+      "id": "groq",
+      "type": "external",
+      "label": "Groq",
+      "sublabel": "modelo de respaldo",
+      "pos": [
+        1030,
+        390
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "resend",
+      "type": "external",
+      "label": "Resend",
+      "sublabel": "correo, simulado por defecto",
+      "pos": [
+        1030,
+        500
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "padre",
+      "type": "external",
+      "label": "Padre / secretaría",
+      "sublabel": "navegador local",
+      "pos": [
+        70,
+        230
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "step",
+      "type": "frontend",
+      "label": "S1 · step (agente)",
+      "sublabel": "Next.js · bucle, Jev, herramientas",
+      "pos": [
+        300,
+        230
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "brand": "next-js"
+    },
+    {
+      "id": "lms",
+      "type": "backend",
+      "label": "S1 · lms-mock",
+      "sublabel": "NestJS + Prisma + SQLite",
+      "pos": [
+        540,
+        70
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "brand": {
+        "url": "https://nestjs.com/",
+        "sha256": "b876ce3a6dee02ca80e4bd359193d929a60a1c163503d0ada8173d5062f67bea"
+      }
+    },
+    {
+      "id": "mlflow",
+      "type": "backend",
+      "label": "S1 · MLflow 3.18",
+      "sublabel": "trazas OTLP + SQLite",
+      "pos": [
+        540,
+        330
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "brand": {
+        "url": "https://mlflow.org/",
+        "sha256": "ee5e480f6274d983fb103dd3535a38ab306e0641cd7875edace961ee8154e3d8"
+      }
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "Compartido · Postgres",
+      "sublabel": "pgvector · RLS · roles D38",
+      "pos": [
+        300,
+        380
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "brand": "postgresql"
+    },
+    {
+      "id": "ingesta",
+      "type": "backend",
+      "label": "S2 · ingesta (CLI)",
+      "sublabel": "carga corpus/ (en la imagen)",
+      "pos": [
+        300,
+        530
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "brand": "python"
+    },
+    {
+      "id": "ollama",
+      "type": "backend",
+      "label": "Compartido · Ollama",
+      "sublabel": "bge-m3 · 1024-d · en el host",
+      "pos": [
+        760,
+        450
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "brand": "ollama"
+    },
+    {
+      "id": "vps",
+      "type": "external",
+      "label": "VPS Hetzner",
+      "sublabel": "Compose opcional (D13)",
+      "pos": [
+        1030,
+        620
+      ],
+      "size": [
+        150,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Proveedores externos (SaaS)",
+      "wraps": [
+        "google",
+        "jev",
+        "deepseek",
+        "groq",
+        "resend"
+      ],
+      "pad": 24
+    },
+    {
+      "kind": "region",
+      "label": "Laptop de desarrollo · macOS · 127.0.0.1",
+      "wraps": [
+        "padre",
+        "step",
+        "lms",
+        "mlflow",
+        "pg",
+        "ingesta",
+        "ollama"
+      ],
+      "pad": 40
+    },
+    {
+      "kind": "region",
+      "label": "Docker Compose (Colima) · red step",
+      "wraps": [
+        "step",
+        "lms",
+        "mlflow",
+        "pg",
+        "ingesta"
+      ],
+      "pad": 22
+    },
+    {
+      "kind": "security-group",
+      "label": "Opcional · no desplegado",
+      "wraps": [
+        "vps"
+      ],
+      "pad": 24
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "padre",
+      "to": "step",
+      "label": "HTTP :3001",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c2",
+      "from": "step",
+      "to": "google",
+      "label": "OAuth",
+      "variant": "default",
+      "labelAt": [
+        985,
+        80
+      ]
+    },
+    {
+      "id": "c3",
+      "from": "step",
+      "to": "jev",
+      "label": "intención",
+      "variant": "default",
+      "labelAt": [
+        985,
+        190
+      ]
+    },
+    {
+      "id": "c4",
+      "from": "step",
+      "to": "deepseek",
+      "label": "LLM",
+      "variant": "default",
+      "labelAt": [
+        985,
+        300
+      ]
+    },
+    {
+      "id": "c5",
+      "from": "step",
+      "to": "groq",
+      "label": "respaldo",
+      "variant": "default",
+      "labelAt": [
+        985,
+        410
+      ]
+    },
+    {
+      "id": "c6",
+      "from": "step",
+      "to": "resend",
+      "label": "correo",
+      "variant": "default",
+      "labelAt": [
+        985,
+        520
+      ]
+    },
+    {
+      "id": "c7",
+      "from": "step",
+      "to": "lms",
+      "label": "HTTP v1 + Zod",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c8",
+      "from": "step",
+      "to": "mlflow",
+      "label": "OTLP",
+      "variant": "default"
+    },
+    {
+      "id": "c9",
+      "from": "step",
+      "to": "pg",
+      "label": "SQL (RLS)",
+      "variant": "emphasis",
+      "labelAt": [
+        375,
+        337
+      ]
+    },
+    {
+      "id": "c10",
+      "from": "step",
+      "to": "ollama",
+      "label": "embed consulta",
+      "variant": "default"
+    },
+    {
+      "id": "c11",
+      "from": "ingesta",
+      "to": "pg",
+      "label": "inserta",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c12",
+      "from": "ingesta",
+      "to": "ollama",
+      "label": "embed",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Solución 1 · Agente",
+      "items": [
+        "Contenedor step (Next.js) en :3001, con el bucle, Jev y las herramientas",
+        "lms-mock en :3101 y MLflow en :5056 (perfil observabilidad)",
+        "Modelos, Jev, Google y Resend son SaaS externos"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Solución 2 · Ingesta",
+      "items": [
+        "Contenedor ingesta (Python), perfil ingesta, bajo demanda: docker compose --profile ingesta run --rm ingesta",
+        "El corpus de PDF viaja dentro de la imagen",
+        "Escribe con el rol step_ingesta y embebe con Ollama del host"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Compartido",
+      "items": [
+        "Postgres + pgvector en :5434, volumen pgdata",
+        "Ollama con bge-m3 corre en el host, no en contenedor (host.docker.internal:11434)",
+        "Sin Ollama la búsqueda sigue solo por texto"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Hoy y pendiente",
+      "items": [
+        "No hay despliegue público; modo dev sin Docker con Postgres local en :5433",
+        "VPS Hetzner con Compose: opcional (D13), sin desplegar"
+      ]
+    }
+  ]
+}

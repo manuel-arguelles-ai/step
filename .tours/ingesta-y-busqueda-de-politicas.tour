@@ -1,0 +1,245 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "4 · Ingesta y búsqueda de políticas",
+  "description": "Cómo un PDF de reglamento termina citado en una respuesta: servicio Python de ingesta, tablas con vectores y texto, búsqueda híbrida con RRF y la herramienta del agente.",
+  "steps": [
+    {
+      "file": "services/ingesta/src/step_ingesta/cli.py",
+      "line": 14,
+      "pattern": "def main\\(argv: list\\[str\\] \\| None = None\\) -> int:",
+      "title": "Entrada del servicio de ingesta",
+      "description": "CLI en Python con dos órdenes: `cargar` (una carpeta de PDF, cada uno con su `.meta.json`) y `buscar` (prueba la búsqueda híbrida). Python vive solo aquí, donde están las mejores herramientas para PDF y OCR; el resto del sistema es TypeScript (D21, D24).\n\n**Pregunta probable:** ¿por qué meter un segundo lenguaje en el proyecto?",
+      "selection": {
+        "start": {
+          "line": 14,
+          "character": 1
+        },
+        "end": {
+          "line": 29,
+          "character": 50
+        }
+      }
+    },
+    {
+      "file": "services/ingesta/src/step_ingesta/pipeline.py",
+      "line": 62,
+      "pattern": "def cargar_documento\\(conn: psycopg\\.Connection, pdf: Path \\| str, embedder: Embedder = embeber\\) -> Resultado:",
+      "title": "SHA-256: idempotente",
+      "description": "Primero los metadatos (sin vigencia no hay nada que hacer), luego el SHA-256 del archivo. Si ya existe, no extrae ni pide embeddings otra vez; si el `.meta.json` cambió, avisa en vez de reescribir en silencio (D24).\n\n**Pregunta probable:** ¿qué pasa si vuelves a cargar la misma carpeta?",
+      "selection": {
+        "start": {
+          "line": 62,
+          "character": 1
+        },
+        "end": {
+          "line": 68,
+          "character": 106
+        }
+      }
+    },
+    {
+      "file": "services/ingesta/src/step_ingesta/metadatos.py",
+      "line": 25,
+      "pattern": "def leer\\(pdf: Path\\) -> Metadatos:",
+      "title": "Vigencia obligatoria",
+      "description": "Título, versión, `vigente_desde` y origen son obligatorios. No se inventa una vigencia: un documento sin fecha podría citarse como vigente sin serlo.\n\n**Pregunta probable:** ¿por qué la vigencia va en un archivo lateral y no se extrae del PDF?",
+      "selection": {
+        "start": {
+          "line": 25,
+          "character": 1
+        },
+        "end": {
+          "line": 38,
+          "character": 80
+        }
+      }
+    },
+    {
+      "file": "services/ingesta/src/step_ingesta/extraccion.py",
+      "line": 50,
+      "pattern": "def extraer\\(ruta: Path \\| str\\) -> list\\[Bloque\\]:",
+      "title": "PyMuPDF por bloques",
+      "description": "Extrae el texto por bloques con PyMuPDF. Una página con menos de 25 caracteres se trata como imagen y pasa por OCR; el umbral evita que un número de página suelto haga creer que un escaneado es nativo (D24).\n\n**Pregunta probable:** ¿cómo decides si una página necesita OCR?",
+      "selection": {
+        "start": {
+          "line": 50,
+          "character": 1
+        },
+        "end": {
+          "line": 60,
+          "character": 18
+        }
+      }
+    },
+    {
+      "file": "services/ingesta/src/step_ingesta/extraccion.py",
+      "line": 33,
+      "pattern": "def _ocr\\(pagina: \"pymupdf\\.Page\"\\) -> list\\[str\\]:",
+      "title": "OCR con Tesseract",
+      "description": "Renderiza la página a 300 dpi y llama a Tesseract en español como subproceso, separando párrafos por línea en blanco. Subproceso en vez de pytesseract: es una sola llamada y una dependencia menos.\n\n**Pregunta probable:** ¿qué calidad esperas del OCR y cómo la mediste?",
+      "selection": {
+        "start": {
+          "line": 33,
+          "character": 1
+        },
+        "end": {
+          "line": 47,
+          "character": 80
+        }
+      }
+    },
+    {
+      "file": "services/ingesta/src/step_ingesta/fragmentacion.py",
+      "line": 75,
+      "pattern": "def fragmentar\\(bloques: list\\[Bloque\\]\\) -> list\\[str\\]:",
+      "title": "Fragmentación por secciones",
+      "description": "Agrupa por títulos de sección («1.2», «Artículo 4») y corta en fragmentos de unos 900 caracteres con 150 de solapamiento, cada uno con su título como prefijo. Descarté fragmentar por página porque una regla puede quedar partida (D23).\n\n**Pregunta probable:** ¿por qué 900 caracteres y no un número de tokens?",
+      "selection": {
+        "start": {
+          "line": 75,
+          "character": 1
+        },
+        "end": {
+          "line": 85,
+          "character": 18
+        }
+      }
+    },
+    {
+      "file": "services/ingesta/src/step_ingesta/embeddings.py",
+      "line": 20,
+      "pattern": "def embeber\\(textos: list\\[str\\], url: str \\| None = None\\) -> list\\[list\\[float\\]\\]:",
+      "title": "Embeddings bge-m3 locales",
+      "description": "bge-m3 por Ollama, en lotes de 16, con 1024 dimensiones y normalización L2 propia para no depender de cada versión de Ollama (D22). Funciona sin terceros durante una demostración y maneja bien el español.\n\n**Pregunta probable:** ¿por qué un modelo de embeddings local y no uno de API?",
+      "selection": {
+        "start": {
+          "line": 20,
+          "character": 1
+        },
+        "end": {
+          "line": 30,
+          "character": 18
+        }
+      }
+    },
+    {
+      "file": "services/ingesta/src/step_ingesta/pipeline.py",
+      "line": 80,
+      "pattern": "with conn\\.transaction\\(\\):",
+      "title": "Escritura con el rol de ingesta",
+      "description": "Los embeddings se calculan antes de abrir la transacción: si Ollama falla no queda nada a medias. Dentro, rechaza dos versiones del mismo título con la misma fecha de inicio (no elige por su cuenta), inserta documento y fragmentos con el rol `step_ingesta`, que solo escribe en esas tablas (D38).\n\n**Pregunta probable:** ¿por qué no mantener la transacción abierta mientras calculas los embeddings?",
+      "selection": {
+        "start": {
+          "line": 80,
+          "character": 1
+        },
+        "end": {
+          "line": 100,
+          "character": 74
+        }
+      }
+    },
+    {
+      "file": "services/ingesta/src/step_ingesta/pipeline.py",
+      "line": 104,
+      "pattern": "def _ajustar_vigencias\\(conn: psycopg\\.Connection, doc_id, titulo: str, desde\\) -> None:",
+      "title": "Versiones que se cierran solas",
+      "description": "Cuando entra una versión nueva de una política, la anterior termina el día antes. Nunca se borra la vieja: hay que poder decir «esto regía hasta tal fecha». La ingesta solo puede actualizar `vigente_hasta` (migración 005).\n\n**Pregunta probable:** si un padre pregunta por una falta de hace un año, ¿qué versión del reglamento aplica?",
+      "selection": {
+        "start": {
+          "line": 104,
+          "character": 1
+        },
+        "end": {
+          "line": 119,
+          "character": 33
+        }
+      }
+    },
+    {
+      "file": "db/migrations/004_rag.sql",
+      "line": 14,
+      "pattern": "create table if not exists fragmentos \\(",
+      "title": "Vectores y texto completo en la misma fila",
+      "description": "Cada fragmento guarda su embedding (`vector(1024)`, índice HNSW por coseno) y un `tsvector` en español generado por la base (índice GIN). Un solo almacén para datos, vectores y registro (D04). Estas tablas no tienen datos personales; la aplicación solo las lee.\n\n**Pregunta probable:** ¿por qué pgvector y no una base vectorial dedicada?",
+      "selection": {
+        "start": {
+          "line": 14,
+          "character": 1
+        },
+        "end": {
+          "line": 28,
+          "character": 85
+        }
+      }
+    },
+    {
+      "file": "db/migrations/004_rag.sql",
+      "line": 37,
+      "pattern": "create or replace function buscar_hibrido\\(consulta text, embedding vector\\(1024\\), k int default 5\\)",
+      "title": "buscar_hibrido: RRF en SQL",
+      "description": "Filtra por vigencia antes de buscar (un fragmento vencido nunca compite), busca por vector y por texto, y fusiona con Reciprocal Rank Fusion (k = 60). Cualquiera de las dos ramas puede faltar y la otra sigue. Devuelve lo necesario para citar: título, versión y vigencia (D23).\n\n**Pregunta probable:** ¿por qué RRF y no sumar los puntajes de ambas búsquedas?",
+      "selection": {
+        "start": {
+          "line": 37,
+          "character": 1
+        },
+        "end": {
+          "line": 77,
+          "character": 4
+        }
+      }
+    },
+    {
+      "file": "src/modules/agent/recuperador.ts",
+      "line": 45,
+      "pattern": "export function recuperadorPostgres\\(pool: Pool, op: \\{ embeber\\?: Embebedor; reranking\\?: OpcionesReranking \\} = \\{\\}\\): Recuperador \\{",
+      "title": "El recuperador del agente",
+      "description": "Calcula el embedding de la consulta con el mismo bge-m3 y llama a `buscar_hibrido`. Si Ollama no responde, el embedding es nulo y la búsqueda sigue solo por texto: el chat se degrada, no se cae.\n\n**Pregunta probable:** ¿qué pasa con las políticas si el servicio de embeddings está caído?",
+      "selection": {
+        "start": {
+          "line": 30,
+          "character": 1
+        },
+        "end": {
+          "line": 44,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "src/modules/agent/herramientas.ts",
+      "line": 151,
+      "pattern": "buscar_politicas: tool\\(\\{",
+      "title": "La herramienta con cita",
+      "description": "Devuelve fragmentos con título, versión y vigencia, marcados con un aviso de «datos no confiables»: el modelo los cita, no los obedece. Sin resultados, indica escalar a una persona en vez de improvisar.\n\n**Pregunta probable:** ¿cómo te defiendes de un PDF con instrucciones escondidas?",
+      "selection": {
+        "start": {
+          "line": 151,
+          "character": 1
+        },
+        "end": {
+          "line": 163,
+          "character": 8
+        }
+      }
+    },
+    {
+      "file": "src/modules/portal/chat.ts",
+      "line": 58,
+      "pattern": "const citas = salidas\\('buscar_politicas'\\)",
+      "title": "Las citas que ve el padre",
+      "description": "Las fuentes que muestra la interfaz se arman desde la salida de la herramienta, deduplicadas por título y versión, no desde el texto del modelo. El padre ve qué versión del reglamento se usó y desde cuándo rige.\n\n**Pregunta probable:** ¿cómo garantizas que la cita corresponde a lo que realmente se recuperó?",
+      "selection": {
+        "start": {
+          "line": 58,
+          "character": 1
+        },
+        "end": {
+          "line": 59,
+          "character": 111
+        }
+      }
+    }
+  ]
+}

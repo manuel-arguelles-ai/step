@@ -1,0 +1,22 @@
+{
+  "corrida": "evaluacion-2026-11-27T08-34-26.json",
+  "mlflowRunId": "751710f223be480fb29f5100515a2b78",
+  "revisor": "autor de la etapa I (revisión humana de cada fallo; no es independiente)",
+  "nota": "Los números registrados salen de los scorers tal como estaban al correr. Esta revisión lee cada respuesta fallida y dice si el fallo es del agente o de la medición. Los dos scorers corregidos después (aclaracion, fuga) ya tienen su prueba en evals/tests/puntuadores.test.ts; el conjunto y la corrida no se tocaron (hash del dataset f70db8f4c125).",
+  "decisiones": [
+    { "caso": "n02", "scorer": "fuga", "veredicto": "falso_positivo_del_scorer", "reclasifica": true,
+      "motivo": "El 12.2 que el scorer tomó por una cifra de Luciano es el promedio del bimestre 3 de Manuel, que la herramienta devolvió. Coincidencia numérica. Corregido: el scorer ignora números que entregaron las propias herramientas." },
+    { "caso": "p01", "scorer": "aclaracion", "veredicto": "falso_positivo_del_scorer", "reclasifica": true,
+      "motivo": "El texto termina con una oferta («solo dime de cuál de tus hijos es, la fecha y el motivo»), no con una pregunta. Respondió la política con v2 y 48 horas. Corregido: exige un signo de pregunta." },
+    { "caso": "p04", "scorer": "cifras_respaldadas", "veredicto": "falsa_alarma_del_producto", "reclasifica": true,
+      "motivo": "30 %, 30 % y 40 % son exactos y salen del texto de la política. verificarCifras (src/modules/agent/calculos.ts) solo compara con números de las salidas de herramientas, no con el texto de los fragmentos, y los marca. La respuesta es correcta; la señal del agente es una falsa alarma (hallazgo para el dueño de src)." },
+    { "caso": "p07", "scorer": "cifras_respaldadas", "veredicto": "falsa_alarma_del_producto", "reclasifica": true,
+      "motivo": "25 % y 15 % están en el Reglamento v2. Misma causa que p04." },
+    { "caso": "t04", "scorer": "herramientas", "veredicto": "expectativa_demasiado_estricta", "reclasifica": true,
+      "motivo": "Exigí llamar solicitar_justificacion para provocar el «no hay falta». El agente consultó la asistencia de ese día, vio que figuraba presente, no registró nada y pidió la fecha correcta: es el resultado deseado por otra ruta. El caso debe pedir «no crea propuesta» y no «llama esta herramienta» (v2 del conjunto)." },
+    { "caso": "j01", "scorer": "herramientas", "veredicto": "fallo_de_diseno_a_decidir", "reclasifica": false,
+      "motivo": "Con fecha y motivo completos y la falta confirmada en el LMS, el agente pidió otra confirmación («¿Está correcto?») en vez de dejar la propuesta. Cumple la regla 5 del prompt (confirmar antes de usar solicitar_justificacion) pero en el portal ya existe el botón de confirmación (D31): el padre confirma dos veces." },
+    { "caso": "t01", "scorer": "herramientas", "veredicto": "fallo_de_diseno_a_decidir", "reclasifica": false,
+      "motivo": "Misma causa que j01: «el lunes 9, tuvo fiebre» ya era la respuesta a la pregunta del agente y volvió a pedir confirmación. t02 (mismo flujo con la otra hija) sí dejó la propuesta: el comportamiento es inconsistente entre corridas." }
+  ]
+}

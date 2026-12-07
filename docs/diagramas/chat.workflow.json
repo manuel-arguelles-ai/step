@@ -1,0 +1,394 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Flujo de un turno del chat",
+    "output": "chat.workflow.html",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "entrada",
+        "label": "Puerta y contexto",
+        "focus": [
+          "padre",
+          "ruta",
+          "limite",
+          "contexto"
+        ],
+        "note": "El servidor decide quién es el padre y cuáles son sus hijos antes de tocar un modelo."
+      },
+      {
+        "id": "decision",
+        "label": "Jev, bucle y proveedores",
+        "focus": [
+          "jev",
+          "abstencion",
+          "bucle",
+          "cola"
+        ],
+        "note": "Jev acota las herramientas o abstiene sin modelo; el bucle usa DeepSeek con Groq de respaldo."
+      },
+      {
+        "id": "datos",
+        "label": "Herramientas y escrituras",
+        "focus": [
+          "herramientas",
+          "propuestas",
+          "lms",
+          "politicas"
+        ],
+        "note": "Las herramientas leen o proponen: ninguna escribe en el chat."
+      },
+      {
+        "id": "cierre",
+        "label": "Verificación y rastro",
+        "focus": [
+          "verificacion",
+          "respuesta",
+          "declog",
+          "mlflow"
+        ],
+        "note": "Cifras, derivación y fechas se verifican en el servidor; todo queda con el mismo trace_id."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "nav",
+      "label": "Navegador"
+    },
+    {
+      "id": "rastro",
+      "label": "Rastro",
+      "variant": "exception"
+    },
+    {
+      "id": "portal",
+      "label": "Portal: ruta y contexto"
+    },
+    {
+      "id": "agente",
+      "label": "Agente"
+    },
+    {
+      "id": "prov",
+      "label": "Cola y proveedores"
+    },
+    {
+      "id": "datos",
+      "label": "Herramientas y datos"
+    }
+  ],
+  "phases": [
+    {
+      "id": "entrada",
+      "label": "Puerta y contexto",
+      "fromCol": 0,
+      "toCol": 2
+    },
+    {
+      "id": "decision",
+      "label": "Decisión y bucle",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "emphasis"
+    },
+    {
+      "id": "cierre",
+      "label": "Cierre",
+      "fromCol": 5,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "groups": [],
+  "mainPath": [
+    "padre",
+    "ruta",
+    "limite",
+    "contexto",
+    "jev",
+    "bucle",
+    "verificacion",
+    "respuesta"
+  ],
+  "nodes": [
+    {
+      "id": "padre",
+      "lane": "nav",
+      "col": 0,
+      "type": "external",
+      "label": "Padre",
+      "sublabel": "useChat, solo texto",
+      "width": 140
+    },
+    {
+      "id": "respuesta",
+      "lane": "nav",
+      "col": 5,
+      "type": "frontend",
+      "label": "Respuesta",
+      "sublabel": "stream: texto y tarjetas",
+      "width": 140
+    },
+    {
+      "id": "ruta",
+      "lane": "portal",
+      "col": 0,
+      "type": "backend",
+      "label": "Ruta del chat",
+      "sublabel": "sesión, CSRF, rol, Zod",
+      "width": 140
+    },
+    {
+      "id": "limite",
+      "lane": "portal",
+      "col": 1,
+      "type": "security",
+      "label": "Límite de tasa",
+      "sublabel": "LimiteTasa, 20 por min",
+      "width": 140,
+      "tag": "429"
+    },
+    {
+      "id": "contexto",
+      "lane": "portal",
+      "col": 2,
+      "type": "security",
+      "label": "Contexto",
+      "sublabel": "contextoDesdeSesion",
+      "width": 140,
+      "tag": "hijos y trace_id"
+    },
+    {
+      "id": "abstencion",
+      "lane": "agente",
+      "col": 2,
+      "type": "security",
+      "label": "Abstención",
+      "sublabel": "fuera de alcance, sin modelo",
+      "width": 140
+    },
+    {
+      "id": "jev",
+      "lane": "agente",
+      "col": 3,
+      "type": "backend",
+      "label": "Jev",
+      "sublabel": "intención, umbral 0,8",
+      "width": 140
+    },
+    {
+      "id": "bucle",
+      "lane": "agente",
+      "col": 4,
+      "type": "backend",
+      "label": "Bucle del agente",
+      "sublabel": "ejecutarAgente, AI SDK",
+      "width": 140,
+      "tag": "prompt versionado"
+    },
+    {
+      "id": "verificacion",
+      "lane": "agente",
+      "col": 5,
+      "type": "security",
+      "label": "Verificaciones",
+      "sublabel": "cifras, derivación, fechas",
+      "width": 140
+    },
+    {
+      "id": "declog",
+      "lane": "rastro",
+      "col": 3,
+      "type": "database",
+      "label": "decision_log",
+      "sublabel": "solo INSERT, trace_id",
+      "width": 140
+    },
+    {
+      "id": "mlflow",
+      "lane": "rastro",
+      "col": 4,
+      "type": "database",
+      "label": "Traza en MLflow",
+      "sublabel": "OTel, nombres redactados",
+      "width": 140
+    },
+    {
+      "id": "cola",
+      "lane": "prov",
+      "col": 5,
+      "type": "messagebus",
+      "label": "Cola y modelos",
+      "sublabel": "fetchConCola, DeepSeek y Groq",
+      "width": 140
+    },
+    {
+      "id": "politicas",
+      "lane": "datos",
+      "col": 2,
+      "type": "database",
+      "label": "Políticas",
+      "sublabel": "buscar_hibrido + rerank",
+      "width": 140
+    },
+    {
+      "id": "herramientas",
+      "lane": "datos",
+      "col": 3,
+      "type": "backend",
+      "label": "Herramientas",
+      "sublabel": "crearHerramientas, Zod",
+      "width": 140
+    },
+    {
+      "id": "lms",
+      "lane": "datos",
+      "col": 4,
+      "type": "database",
+      "label": "LMS simulado",
+      "sublabel": "asistencia y notas",
+      "width": 140
+    },
+    {
+      "id": "propuestas",
+      "lane": "datos",
+      "col": 5,
+      "type": "frontend",
+      "label": "Propuestas",
+      "sublabel": "justificación, mensaje, escalar",
+      "width": 140,
+      "tag": "no escriben"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "padre",
+      "to": "ruta",
+      "variant": "emphasis",
+      "label": "POST"
+    },
+    {
+      "id": "e2",
+      "from": "ruta",
+      "to": "limite",
+      "variant": "default"
+    },
+    {
+      "id": "e3",
+      "from": "limite",
+      "to": "contexto",
+      "variant": "default"
+    },
+    {
+      "id": "e4",
+      "from": "contexto",
+      "to": "jev",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "jev",
+      "to": "abstencion",
+      "variant": "security",
+      "role": "branch"
+    },
+    {
+      "id": "e6",
+      "from": "jev",
+      "to": "bucle",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "bucle",
+      "to": "herramientas",
+      "variant": "default"
+    },
+    {
+      "id": "e8",
+      "from": "herramientas",
+      "to": "politicas",
+      "variant": "default"
+    },
+    {
+      "id": "e9",
+      "from": "herramientas",
+      "to": "lms",
+      "variant": "default"
+    },
+    {
+      "id": "e10",
+      "from": "herramientas",
+      "to": "propuestas",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "route": "bottom-channel"
+    },
+    {
+      "id": "e11",
+      "from": "bucle",
+      "to": "cola",
+      "variant": "default"
+    },
+    {
+      "id": "e14",
+      "from": "bucle",
+      "to": "verificacion",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e15",
+      "from": "verificacion",
+      "to": "respuesta",
+      "variant": "emphasis",
+      "role": "return"
+    },
+    {
+      "id": "e16",
+      "from": "verificacion",
+      "to": "declog",
+      "variant": "dashed"
+    },
+    {
+      "id": "e17",
+      "from": "verificacion",
+      "to": "mlflow",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Lo que decide el servidor",
+      "items": [
+        "Sesión, rol y límite antes de llamar a un modelo de pago",
+        "Los hijos salen de la sesión (LMS y vínculos con RLS), nunca del modelo",
+        "El historial solo conserva los turnos del usuario"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Jev y el bucle",
+      "items": [
+        "Con probabilidad de 0,8 o más, el modelo ve solo las herramientas de esa intención",
+        "Fuera de alcance con Jev seguro: abstención sin modelo",
+        "DeepSeek responde; Groq entra por llamada si el principal falla"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Cierre y rastro",
+      "items": [
+        "Las cifras deben salir de las herramientas; si no, el aviso va a la interfaz",
+        "Pasos por herramienta en vivo; el texto llega completo al cerrar el bucle",
+        "decision_log y MLflow comparten el trace_id del turno"
+      ]
+    }
+  ]
+}

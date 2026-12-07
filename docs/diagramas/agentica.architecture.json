@@ -1,0 +1,444 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "STEP: solución agéntica",
+    "subtitle": "Dos soluciones en paralelo, el agente que responde y la ingesta que lo alimenta, unidas solo por Postgres y bge-m3.",
+    "output": "agentica.architecture.html",
+    "quality_profile": "showcase",
+    "animation": "none"
+  },
+  "components": [
+    {
+      "id": "padre",
+      "type": "external",
+      "label": "Padre / secretaría",
+      "sublabel": "navegador",
+      "pos": [
+        30,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "portal",
+      "type": "frontend",
+      "label": "Portal step",
+      "sublabel": "Next.js · ruta y contexto",
+      "pos": [
+        245,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "sesión · CSRF · límite"
+    },
+    {
+      "id": "jev",
+      "type": "cloud",
+      "label": "Jev",
+      "sublabel": "intención, umbral 0,8",
+      "pos": [
+        460,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "bucle",
+      "type": "backend",
+      "label": "Bucle del agente",
+      "sublabel": "Vercel AI SDK · prompt versionado",
+      "pos": [
+        675,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "ejecutarAgente"
+    },
+    {
+      "id": "modelo",
+      "type": "cloud",
+      "label": "DeepSeek / Groq",
+      "sublabel": "cola con respaldo",
+      "pos": [
+        890,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "rastro",
+      "type": "database",
+      "label": "decision_log + MLflow",
+      "sublabel": "mismo trace_id",
+      "pos": [
+        245,
+        190
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "verif",
+      "type": "security",
+      "label": "Verificaciones",
+      "sublabel": "cifras, derivación, fechas",
+      "pos": [
+        460,
+        190
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "herr",
+      "type": "backend",
+      "label": "Herramientas",
+      "sublabel": "Zod · políticas, notas, asistencia",
+      "pos": [
+        675,
+        190
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "solicitan, no escriben"
+    },
+    {
+      "id": "lms",
+      "type": "external",
+      "label": "LMS simulado",
+      "sublabel": "fuente de notas y asistencia",
+      "pos": [
+        890,
+        190
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "ollama",
+      "type": "backend",
+      "label": "Ollama · bge-m3",
+      "sublabel": "embeddings 1024-d",
+      "pos": [
+        460,
+        320
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": ":11434"
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "Postgres 17 + pgvector",
+      "sublabel": "buscar_hibrido · solo vigentes",
+      "pos": [
+        675,
+        320
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "RLS · roles D38"
+    },
+    {
+      "id": "pdf",
+      "type": "external",
+      "label": "PDF de política",
+      "sublabel": "nativo o escaneado + .meta.json",
+      "pos": [
+        30,
+        440
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "corpus/"
+    },
+    {
+      "id": "sha",
+      "type": "security",
+      "label": "SHA-256",
+      "sublabel": "¿ya existe? idempotente",
+      "pos": [
+        245,
+        440
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "ext",
+      "type": "backend",
+      "label": "PyMuPDF + Tesseract",
+      "sublabel": "texto o OCR (spa)",
+      "pos": [
+        460,
+        440
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "frag",
+      "type": "backend",
+      "label": "Fragmentación",
+      "sublabel": "900 car. + solape 150",
+      "pos": [
+        675,
+        440
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "vig",
+      "type": "backend",
+      "label": "Vigencias",
+      "sublabel": "v2 cierra v1, misma transacción",
+      "pos": [
+        890,
+        440
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "rol step_ingesta"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Solución 1 · Agente (step)",
+      "wraps": [
+        "padre",
+        "portal",
+        "jev",
+        "bucle",
+        "modelo",
+        "rastro",
+        "verif",
+        "herr",
+        "lms"
+      ],
+      "pad": 24
+    },
+    {
+      "kind": "security-group",
+      "label": "Almacén y embeddings compartidos",
+      "wraps": [
+        "ollama",
+        "pg"
+      ],
+      "pad": 24
+    },
+    {
+      "kind": "region",
+      "label": "Solución 2 · Ingesta (Python, CLI)",
+      "wraps": [
+        "pdf",
+        "sha",
+        "ext",
+        "frag",
+        "vig"
+      ],
+      "pad": 24
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "padre",
+      "to": "portal",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c2",
+      "from": "portal",
+      "to": "jev",
+      "label": "intención",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c3",
+      "from": "jev",
+      "to": "bucle",
+      "label": "alcance ok",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c4",
+      "from": "bucle",
+      "to": "modelo",
+      "label": "LLM",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c5",
+      "from": "bucle",
+      "to": "herr",
+      "label": "tool calls",
+      "variant": "emphasis",
+      "labelAt": [
+        760,
+        160
+      ]
+    },
+    {
+      "id": "c6",
+      "from": "bucle",
+      "to": "verif",
+      "label": "borrador",
+      "variant": "default"
+    },
+    {
+      "id": "c7",
+      "from": "verif",
+      "to": "rastro",
+      "label": "registra",
+      "variant": "default"
+    },
+    {
+      "id": "c8",
+      "from": "herr",
+      "to": "lms",
+      "label": "HTTP v1",
+      "variant": "default"
+    },
+    {
+      "id": "c9",
+      "from": "herr",
+      "to": "pg",
+      "label": "buscar_politicas",
+      "variant": "emphasis",
+      "labelAt": [
+        790,
+        300
+      ]
+    },
+    {
+      "id": "c10",
+      "from": "herr",
+      "to": "ollama",
+      "label": "embed consulta",
+      "variant": "default"
+    },
+    {
+      "id": "c11",
+      "from": "pdf",
+      "to": "sha",
+      "label": "hash",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c12",
+      "from": "sha",
+      "to": "ext",
+      "label": "nuevo",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c13",
+      "from": "ext",
+      "to": "frag",
+      "label": "bloques",
+      "variant": "emphasis",
+      "labelDy": 10
+    },
+    {
+      "id": "c14",
+      "from": "frag",
+      "to": "ollama",
+      "label": "embed",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c15",
+      "from": "frag",
+      "to": "vig",
+      "label": "vectores",
+      "variant": "emphasis",
+      "labelDy": 10
+    },
+    {
+      "id": "c16",
+      "from": "vig",
+      "to": "pg",
+      "label": "inserta",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Agente",
+      "items": [
+        "El servidor fija sesión, rol, límite y los hijos; el modelo nunca elige el alumno",
+        "Jev clasifica; fuera de alcance responde sin llamar al modelo",
+        "Las herramientas solo proponen; una persona aprueba"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Ingesta",
+      "items": [
+        "Idempotente por SHA-256",
+        "Página con menos de 25 caracteres pasa por OCR",
+        "La versión nueva cierra la anterior en la misma transacción"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Punto de encuentro",
+      "items": [
+        "Postgres + pgvector: la ingesta escribe con step_ingesta, el agente lee con step_app",
+        "El mismo bge-m3 embebe fragmentos y consultas",
+        "Sin Ollama, la búsqueda sigue solo por texto"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Rastro",
+      "items": [
+        "Cada turno deja decision_log y traza en MLflow con el mismo trace_id",
+        "Nombres redactados en la traza"
+      ]
+    }
+  ]
+}

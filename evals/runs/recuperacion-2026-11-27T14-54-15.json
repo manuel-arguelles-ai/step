@@ -1,0 +1,2628 @@
+{
+  "fecha": "2026-11-27T14:54:15.389Z",
+  "parametros": {
+    "dataset": "recuperacion-politicas.jsonl",
+    "dataset_hash": "7ce30594f9c4",
+    "consultas": 23,
+    "k": 5,
+    "candidatos": 20,
+    "repeticiones": 3,
+    "embeddings": "bge-m3",
+    "corpus_fragmentos": 36,
+    "base": "step (solo lectura)"
+  },
+  "techo": {
+    "hitEnCandidatos": 1,
+    "rangos": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      3,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "resultados": [
+    {
+      "corrida": "ninguno",
+      "repeticion": 1,
+      "candidatos": 5,
+      "k": 5,
+      "modelo": "ninguno",
+      "agregado": {
+        "casos": 23,
+        "hit1": 0.913,
+        "hit3": 1,
+        "hit5": 1,
+        "mrr": 0.949,
+        "docHit1": 1,
+        "latenciaP50Ms": 1,
+        "latenciaP95Ms": 1,
+        "rerankP50Ms": 0,
+        "rerankP95Ms": 0,
+        "degradados": 0,
+        "tokensEntrada": 0,
+        "tokensSalida": 0,
+        "costoUsd": 0
+      },
+      "porCaso": [
+        {
+          "id": "r01",
+          "esperados": [
+            "9"
+          ],
+          "obtenidos": [
+            "9",
+            "10",
+            "11",
+            "34",
+            "15"
+          ],
+          "rango": 1,
+          "latenciaMs": 1,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Pensiones y pagos v1",
+            "Canales de comunicación con apoderados v1"
+          ]
+        },
+        {
+          "id": "r02",
+          "esperados": [
+            "10"
+          ],
+          "obtenidos": [
+            "10",
+            "11",
+            "9",
+            "34",
+            "30"
+          ],
+          "rango": 1,
+          "latenciaMs": 1,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Pensiones y pagos v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r03",
+          "esperados": [
+            "11"
+          ],
+          "obtenidos": [
+            "11",
+            "12",
+            "9",
+            "18",
+            "15"
+          ],
+          "rango": 1,
+          "latenciaMs": 0,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1"
+          ]
+        },
+        {
+          "id": "r04",
+          "esperados": [
+            "11"
+          ],
+          "obtenidos": [
+            "11",
+            "23",
+            "29",
+            "16",
+            "15"
+          ],
+          "rango": 1,
+          "latenciaMs": 1,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Uso de la plataforma y datos personales v1",
+            "Evaluación y calificaciones v1",
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1"
+          ]
+        },
+        {
+          "id": "r05",
+          "esperados": [
+            "12"
+          ],
+          "obtenidos": [
+            "12",
+            "23",
+            "30",
+            "10",
+            "27"
+          ],
+          "rango": 1,
+          "latenciaMs": 1,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Uso de la plataforma y datos personales v1",
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r06",
+          "esperados": [
+            "15"
+          ],
+          "obtenidos": [
+            "15",
+            "18",
+            "29",
+            "9",
+            "17"
+          ],
+          "rango": 1,
+          "latenciaMs": 0,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Canales de comunicación con apoderados v1"
+          ]
+        },
+        {
+          "id": "r07",
+          "esperados": [
+            "15"
+          ],
+          "obtenidos": [
+            "15",
+            "9",
+            "11",
+            "17",
+            "18"
+          ],
+          "rango": 1,
+          "latenciaMs": 1,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1"
+          ]
+        },
+        {
+          "id": "r08",
+          "esperados": [
+            "16"
+          ],
+          "obtenidos": [
+            "16",
+            "9",
+            "12",
+            "18",
+            "17"
+          ],
+          "rango": 1,
+          "latenciaMs": 1,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1"
+          ]
+        },
+        {
+          "id": "r09",
+          "esperados": [
+            "17"
+          ],
+          "obtenidos": [
+            "16",
+            "9",
+            "17",
+            "15",
+            "20"
+          ],
+          "rango": 3,
+          "latenciaMs": 0,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r10",
+          "esperados": [
+            "18"
+          ],
+          "obtenidos": [
+            "18",
+            "15",
+            "11",
+            "29",
+            "34"
+          ],
+          "rango": 1,
+          "latenciaMs": 1,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Pensiones y pagos v1"
+          ]
+        },
+        {
+          "id": "r11",
+          "esperados": [
+            "21"
+          ],
+          "obtenidos": [
+            "21",
+            "28",
+            "29",
+            "23",
+            "20"
+          ],
+          "rango": 1,
+          "latenciaMs": 1,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r12",
+          "esperados": [
+            "22"
+          ],
+          "obtenidos": [
+            "22",
+            "17",
+            "20",
+            "15",
+            "18"
+          ],
+          "rango": 1,
+          "latenciaMs": 0,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Canales de comunicación con apoderados v1",
+            "Uso de la plataforma y datos personales v1",
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1"
+          ]
+        },
+        {
+          "id": "r13",
+          "esperados": [
+            "24"
+          ],
+          "obtenidos": [
+            "24",
+            "20",
+            "23",
+            "21",
+            "12"
+          ],
+          "rango": 1,
+          "latenciaMs": 1,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r14",
+          "esperados": [
+            "23"
+          ],
+          "obtenidos": [
+            "23",
+            "19",
+            "29",
+            "24",
+            "21"
+          ],
+          "rango": 1,
+          "latenciaMs": 0,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Evaluación y calificaciones v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r15",
+          "esperados": [
+            "26"
+          ],
+          "obtenidos": [
+            "26",
+            "27",
+            "12",
+            "25",
+            "29"
+          ],
+          "rango": 1,
+          "latenciaMs": 1,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r16",
+          "esperados": [
+            "27"
+          ],
+          "obtenidos": [
+            "27",
+            "12",
+            "26",
+            "30",
+            "36"
+          ],
+          "rango": 1,
+          "latenciaMs": 1,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Pensiones y pagos v1"
+          ]
+        },
+        {
+          "id": "r17",
+          "esperados": [
+            "28"
+          ],
+          "obtenidos": [
+            "27",
+            "28",
+            "29",
+            "26",
+            "30"
+          ],
+          "rango": 2,
+          "latenciaMs": 0,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r18",
+          "esperados": [
+            "29"
+          ],
+          "obtenidos": [
+            "29",
+            "23",
+            "26",
+            "18",
+            "11"
+          ],
+          "rango": 1,
+          "latenciaMs": 1,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Uso de la plataforma y datos personales v1",
+            "Evaluación y calificaciones v1",
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r19",
+          "esperados": [
+            "30"
+          ],
+          "obtenidos": [
+            "30",
+            "12",
+            "27",
+            "26",
+            "25"
+          ],
+          "rango": 1,
+          "latenciaMs": 0,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r20",
+          "esperados": [
+            "33"
+          ],
+          "obtenidos": [
+            "33",
+            "32",
+            "34",
+            "36",
+            "31"
+          ],
+          "rango": 1,
+          "latenciaMs": 1,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1"
+          ]
+        },
+        {
+          "id": "r21",
+          "esperados": [
+            "34"
+          ],
+          "obtenidos": [
+            "34",
+            "10",
+            "12",
+            "36",
+            "35"
+          ],
+          "rango": 1,
+          "latenciaMs": 1,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1"
+          ]
+        },
+        {
+          "id": "r22",
+          "esperados": [
+            "35"
+          ],
+          "obtenidos": [
+            "35",
+            "20",
+            "36",
+            "33",
+            "23"
+          ],
+          "rango": 1,
+          "latenciaMs": 0,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Uso de la plataforma y datos personales v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r23",
+          "esperados": [
+            "36"
+          ],
+          "obtenidos": [
+            "36",
+            "32",
+            "34",
+            "35",
+            "23"
+          ],
+          "rango": 1,
+          "latenciaMs": 1,
+          "latenciaRerankMs": 0,
+          "degradado": false,
+          "tokensEntrada": 0,
+          "tokensSalida": 0,
+          "costoUsd": 0,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        }
+      ]
+    },
+    {
+      "corrida": "llm-listwise",
+      "repeticion": 1,
+      "candidatos": 20,
+      "k": 5,
+      "modelo": "deepseek/deepseek-flash",
+      "agregado": {
+        "casos": 23,
+        "hit1": 1,
+        "hit3": 1,
+        "hit5": 1,
+        "mrr": 1,
+        "docHit1": 1,
+        "latenciaP50Ms": 1391,
+        "latenciaP95Ms": 2240,
+        "rerankP50Ms": 1388,
+        "rerankP95Ms": 2239,
+        "degradados": 0,
+        "tokensEntrada": 32245,
+        "tokensSalida": 4715,
+        "costoUsd": 0.005835
+      },
+      "porCaso": [
+        {
+          "id": "r01",
+          "esperados": [
+            "9"
+          ],
+          "obtenidos": [
+            "9",
+            "10",
+            "8",
+            "7",
+            "12"
+          ],
+          "rango": 1,
+          "latenciaMs": 1429,
+          "latenciaRerankMs": 1428,
+          "degradado": false,
+          "tokensEntrada": 1454,
+          "tokensSalida": 205,
+          "costoUsd": 0.000261,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r02",
+          "esperados": [
+            "10"
+          ],
+          "obtenidos": [
+            "10",
+            "9",
+            "8",
+            "11",
+            "12"
+          ],
+          "rango": 1,
+          "latenciaMs": 1094,
+          "latenciaRerankMs": 1090,
+          "degradado": false,
+          "tokensEntrada": 1442,
+          "tokensSalida": 205,
+          "costoUsd": 0.000259,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r03",
+          "esperados": [
+            "11"
+          ],
+          "obtenidos": [
+            "11",
+            "12",
+            "30",
+            "10",
+            "8"
+          ],
+          "rango": 1,
+          "latenciaMs": 1413,
+          "latenciaRerankMs": 1412,
+          "degradado": false,
+          "tokensEntrada": 1443,
+          "tokensSalida": 205,
+          "costoUsd": 0.000259,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r04",
+          "esperados": [
+            "11"
+          ],
+          "obtenidos": [
+            "11",
+            "30",
+            "12",
+            "7",
+            "14"
+          ],
+          "rango": 1,
+          "latenciaMs": 2240,
+          "latenciaRerankMs": 2239,
+          "degradado": false,
+          "tokensEntrada": 1451,
+          "tokensSalida": 205,
+          "costoUsd": 0.000261,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Canales de comunicación con apoderados v1"
+          ]
+        },
+        {
+          "id": "r05",
+          "esperados": [
+            "12"
+          ],
+          "obtenidos": [
+            "12",
+            "11",
+            "10",
+            "30",
+            "8"
+          ],
+          "rango": 1,
+          "latenciaMs": 1081,
+          "latenciaRerankMs": 1080,
+          "degradado": false,
+          "tokensEntrada": 1416,
+          "tokensSalida": 205,
+          "costoUsd": 0.000256,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r06",
+          "esperados": [
+            "15"
+          ],
+          "obtenidos": [
+            "15",
+            "29",
+            "23",
+            "18",
+            "9"
+          ],
+          "rango": 1,
+          "latenciaMs": 1264,
+          "latenciaRerankMs": 1262,
+          "degradado": false,
+          "tokensEntrada": 1493,
+          "tokensSalida": 205,
+          "costoUsd": 0.000266,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Evaluación y calificaciones v1",
+            "Uso de la plataforma y datos personales v1",
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r07",
+          "esperados": [
+            "15"
+          ],
+          "obtenidos": [
+            "15",
+            "11",
+            "34",
+            "32",
+            "23"
+          ],
+          "rango": 1,
+          "latenciaMs": 1072,
+          "latenciaRerankMs": 1071,
+          "degradado": false,
+          "tokensEntrada": 1373,
+          "tokensSalida": 205,
+          "costoUsd": 0.00025,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r08",
+          "esperados": [
+            "16"
+          ],
+          "obtenidos": [
+            "16",
+            "12",
+            "17",
+            "15",
+            "9"
+          ],
+          "rango": 1,
+          "latenciaMs": 1548,
+          "latenciaRerankMs": 1547,
+          "degradado": false,
+          "tokensEntrada": 1463,
+          "tokensSalida": 205,
+          "costoUsd": 0.000262,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r09",
+          "esperados": [
+            "17"
+          ],
+          "obtenidos": [
+            "17",
+            "16",
+            "20",
+            "22",
+            "11"
+          ],
+          "rango": 1,
+          "latenciaMs": 1298,
+          "latenciaRerankMs": 1296,
+          "degradado": false,
+          "tokensEntrada": 1496,
+          "tokensSalida": 205,
+          "costoUsd": 0.000267,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r10",
+          "esperados": [
+            "18"
+          ],
+          "obtenidos": [
+            "18",
+            "15",
+            "29",
+            "13",
+            "11"
+          ],
+          "rango": 1,
+          "latenciaMs": 1572,
+          "latenciaRerankMs": 1570,
+          "degradado": false,
+          "tokensEntrada": 1405,
+          "tokensSalida": 205,
+          "costoUsd": 0.000254,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Evaluación y calificaciones v1",
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r11",
+          "esperados": [
+            "21"
+          ],
+          "obtenidos": [
+            "21",
+            "14",
+            "28",
+            "20",
+            "22"
+          ],
+          "rango": 1,
+          "latenciaMs": 1191,
+          "latenciaRerankMs": 1188,
+          "degradado": false,
+          "tokensEntrada": 1280,
+          "tokensSalida": 205,
+          "costoUsd": 0.000237,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Canales de comunicación con apoderados v1",
+            "Evaluación y calificaciones v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r12",
+          "esperados": [
+            "22"
+          ],
+          "obtenidos": [
+            "22",
+            "14",
+            "17",
+            "16",
+            "20"
+          ],
+          "rango": 1,
+          "latenciaMs": 1365,
+          "latenciaRerankMs": 1362,
+          "degradado": false,
+          "tokensEntrada": 1398,
+          "tokensSalida": 205,
+          "costoUsd": 0.000253,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r13",
+          "esperados": [
+            "24"
+          ],
+          "obtenidos": [
+            "24",
+            "23",
+            "20",
+            "19",
+            "21"
+          ],
+          "rango": 1,
+          "latenciaMs": 3972,
+          "latenciaRerankMs": 3969,
+          "degradado": false,
+          "tokensEntrada": 1347,
+          "tokensSalida": 205,
+          "costoUsd": 0.000246,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r14",
+          "esperados": [
+            "23"
+          ],
+          "obtenidos": [
+            "23",
+            "24",
+            "20",
+            "21",
+            "19"
+          ],
+          "rango": 1,
+          "latenciaMs": 1322,
+          "latenciaRerankMs": 1318,
+          "degradado": false,
+          "tokensEntrada": 1257,
+          "tokensSalida": 205,
+          "costoUsd": 0.000233,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r15",
+          "esperados": [
+            "26"
+          ],
+          "obtenidos": [
+            "26",
+            "27",
+            "28",
+            "29",
+            "30"
+          ],
+          "rango": 1,
+          "latenciaMs": 2018,
+          "latenciaRerankMs": 2017,
+          "degradado": false,
+          "tokensEntrada": 1341,
+          "tokensSalida": 205,
+          "costoUsd": 0.000245,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r16",
+          "esperados": [
+            "27"
+          ],
+          "obtenidos": [
+            "27",
+            "12",
+            "30",
+            "29",
+            "28"
+          ],
+          "rango": 1,
+          "latenciaMs": 1491,
+          "latenciaRerankMs": 1490,
+          "degradado": false,
+          "tokensEntrada": 1310,
+          "tokensSalida": 205,
+          "costoUsd": 0.000241,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r17",
+          "esperados": [
+            "28"
+          ],
+          "obtenidos": [
+            "28",
+            "27",
+            "29",
+            "30",
+            "26"
+          ],
+          "rango": 1,
+          "latenciaMs": 1133,
+          "latenciaRerankMs": 1129,
+          "degradado": false,
+          "tokensEntrada": 1457,
+          "tokensSalida": 205,
+          "costoUsd": 0.000261,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r18",
+          "esperados": [
+            "29"
+          ],
+          "obtenidos": [
+            "29",
+            "18",
+            "28",
+            "25",
+            "27"
+          ],
+          "rango": 1,
+          "latenciaMs": 1405,
+          "latenciaRerankMs": 1401,
+          "degradado": false,
+          "tokensEntrada": 1397,
+          "tokensSalida": 205,
+          "costoUsd": 0.000253,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Canales de comunicación con apoderados v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r19",
+          "esperados": [
+            "30"
+          ],
+          "obtenidos": [
+            "30",
+            "11",
+            "27",
+            "29",
+            "28"
+          ],
+          "rango": 1,
+          "latenciaMs": 1461,
+          "latenciaRerankMs": 1460,
+          "degradado": false,
+          "tokensEntrada": 1409,
+          "tokensSalida": 205,
+          "costoUsd": 0.000255,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r20",
+          "esperados": [
+            "33"
+          ],
+          "obtenidos": [
+            "33",
+            "34",
+            "32",
+            "31",
+            "35"
+          ],
+          "rango": 1,
+          "latenciaMs": 1377,
+          "latenciaRerankMs": 1376,
+          "degradado": false,
+          "tokensEntrada": 1408,
+          "tokensSalida": 205,
+          "costoUsd": 0.000255,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1"
+          ]
+        },
+        {
+          "id": "r21",
+          "esperados": [
+            "34"
+          ],
+          "obtenidos": [
+            "34",
+            "33",
+            "32",
+            "35",
+            "36"
+          ],
+          "rango": 1,
+          "latenciaMs": 1497,
+          "latenciaRerankMs": 1496,
+          "degradado": false,
+          "tokensEntrada": 1451,
+          "tokensSalida": 205,
+          "costoUsd": 0.000261,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1"
+          ]
+        },
+        {
+          "id": "r22",
+          "esperados": [
+            "35"
+          ],
+          "obtenidos": [
+            "35",
+            "32",
+            "33",
+            "20",
+            "36"
+          ],
+          "rango": 1,
+          "latenciaMs": 1391,
+          "latenciaRerankMs": 1388,
+          "degradado": false,
+          "tokensEntrada": 1335,
+          "tokensSalida": 205,
+          "costoUsd": 0.000244,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Uso de la plataforma y datos personales v1",
+            "Pensiones y pagos v1"
+          ]
+        },
+        {
+          "id": "r23",
+          "esperados": [
+            "36"
+          ],
+          "obtenidos": [
+            "36",
+            "32",
+            "35",
+            "34",
+            "23"
+          ],
+          "rango": 1,
+          "latenciaMs": 1161,
+          "latenciaRerankMs": 1158,
+          "degradado": false,
+          "tokensEntrada": 1419,
+          "tokensSalida": 205,
+          "costoUsd": 0.000256,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        }
+      ]
+    },
+    {
+      "corrida": "llm-listwise",
+      "repeticion": 2,
+      "candidatos": 20,
+      "k": 5,
+      "modelo": "deepseek/deepseek-flash",
+      "agregado": {
+        "casos": 23,
+        "hit1": 1,
+        "hit3": 1,
+        "hit5": 1,
+        "mrr": 1,
+        "docHit1": 1,
+        "latenciaP50Ms": 1324,
+        "latenciaP95Ms": 1469,
+        "rerankP50Ms": 1321,
+        "rerankP95Ms": 1466,
+        "degradados": 0,
+        "tokensEntrada": 32245,
+        "tokensSalida": 4715,
+        "costoUsd": 0.005835
+      },
+      "porCaso": [
+        {
+          "id": "r01",
+          "esperados": [
+            "9"
+          ],
+          "obtenidos": [
+            "9",
+            "10",
+            "8",
+            "7",
+            "12"
+          ],
+          "rango": 1,
+          "latenciaMs": 1186,
+          "latenciaRerankMs": 1183,
+          "degradado": false,
+          "tokensEntrada": 1454,
+          "tokensSalida": 205,
+          "costoUsd": 0.000261,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r02",
+          "esperados": [
+            "10"
+          ],
+          "obtenidos": [
+            "10",
+            "9",
+            "8",
+            "12",
+            "11"
+          ],
+          "rango": 1,
+          "latenciaMs": 1168,
+          "latenciaRerankMs": 1165,
+          "degradado": false,
+          "tokensEntrada": 1442,
+          "tokensSalida": 205,
+          "costoUsd": 0.000259,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r03",
+          "esperados": [
+            "11"
+          ],
+          "obtenidos": [
+            "11",
+            "12",
+            "30",
+            "10",
+            "8"
+          ],
+          "rango": 1,
+          "latenciaMs": 1336,
+          "latenciaRerankMs": 1333,
+          "degradado": false,
+          "tokensEntrada": 1443,
+          "tokensSalida": 205,
+          "costoUsd": 0.000259,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r04",
+          "esperados": [
+            "11"
+          ],
+          "obtenidos": [
+            "11",
+            "30",
+            "12",
+            "7",
+            "14"
+          ],
+          "rango": 1,
+          "latenciaMs": 1617,
+          "latenciaRerankMs": 1614,
+          "degradado": false,
+          "tokensEntrada": 1451,
+          "tokensSalida": 205,
+          "costoUsd": 0.000261,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Canales de comunicación con apoderados v1"
+          ]
+        },
+        {
+          "id": "r05",
+          "esperados": [
+            "12"
+          ],
+          "obtenidos": [
+            "12",
+            "11",
+            "10",
+            "30",
+            "8"
+          ],
+          "rango": 1,
+          "latenciaMs": 1331,
+          "latenciaRerankMs": 1328,
+          "degradado": false,
+          "tokensEntrada": 1416,
+          "tokensSalida": 205,
+          "costoUsd": 0.000256,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r06",
+          "esperados": [
+            "15"
+          ],
+          "obtenidos": [
+            "15",
+            "29",
+            "23",
+            "18",
+            "9"
+          ],
+          "rango": 1,
+          "latenciaMs": 1077,
+          "latenciaRerankMs": 1074,
+          "degradado": false,
+          "tokensEntrada": 1493,
+          "tokensSalida": 205,
+          "costoUsd": 0.000266,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Evaluación y calificaciones v1",
+            "Uso de la plataforma y datos personales v1",
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r07",
+          "esperados": [
+            "15"
+          ],
+          "obtenidos": [
+            "15",
+            "11",
+            "34",
+            "21",
+            "32"
+          ],
+          "rango": 1,
+          "latenciaMs": 1211,
+          "latenciaRerankMs": 1208,
+          "degradado": false,
+          "tokensEntrada": 1373,
+          "tokensSalida": 205,
+          "costoUsd": 0.00025,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Pensiones y pagos v1",
+            "Uso de la plataforma y datos personales v1",
+            "Pensiones y pagos v1"
+          ]
+        },
+        {
+          "id": "r08",
+          "esperados": [
+            "16"
+          ],
+          "obtenidos": [
+            "16",
+            "12",
+            "17",
+            "15",
+            "9"
+          ],
+          "rango": 1,
+          "latenciaMs": 1450,
+          "latenciaRerankMs": 1447,
+          "degradado": false,
+          "tokensEntrada": 1463,
+          "tokensSalida": 205,
+          "costoUsd": 0.000262,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r09",
+          "esperados": [
+            "17"
+          ],
+          "obtenidos": [
+            "17",
+            "16",
+            "20",
+            "22",
+            "11"
+          ],
+          "rango": 1,
+          "latenciaMs": 1316,
+          "latenciaRerankMs": 1313,
+          "degradado": false,
+          "tokensEntrada": 1496,
+          "tokensSalida": 205,
+          "costoUsd": 0.000267,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r10",
+          "esperados": [
+            "18"
+          ],
+          "obtenidos": [
+            "18",
+            "15",
+            "29",
+            "13",
+            "11"
+          ],
+          "rango": 1,
+          "latenciaMs": 1327,
+          "latenciaRerankMs": 1324,
+          "degradado": false,
+          "tokensEntrada": 1405,
+          "tokensSalida": 205,
+          "costoUsd": 0.000254,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Evaluación y calificaciones v1",
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r11",
+          "esperados": [
+            "21"
+          ],
+          "obtenidos": [
+            "21",
+            "28",
+            "14",
+            "20",
+            "22"
+          ],
+          "rango": 1,
+          "latenciaMs": 1189,
+          "latenciaRerankMs": 1185,
+          "degradado": false,
+          "tokensEntrada": 1280,
+          "tokensSalida": 205,
+          "costoUsd": 0.000237,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Evaluación y calificaciones v1",
+            "Canales de comunicación con apoderados v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r12",
+          "esperados": [
+            "22"
+          ],
+          "obtenidos": [
+            "22",
+            "14",
+            "17",
+            "20",
+            "16"
+          ],
+          "rango": 1,
+          "latenciaMs": 1433,
+          "latenciaRerankMs": 1429,
+          "degradado": false,
+          "tokensEntrada": 1398,
+          "tokensSalida": 205,
+          "costoUsd": 0.000253,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Uso de la plataforma y datos personales v1",
+            "Canales de comunicación con apoderados v1"
+          ]
+        },
+        {
+          "id": "r13",
+          "esperados": [
+            "24"
+          ],
+          "obtenidos": [
+            "24",
+            "23",
+            "20",
+            "19",
+            "21"
+          ],
+          "rango": 1,
+          "latenciaMs": 1324,
+          "latenciaRerankMs": 1321,
+          "degradado": false,
+          "tokensEntrada": 1347,
+          "tokensSalida": 205,
+          "costoUsd": 0.000246,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r14",
+          "esperados": [
+            "23"
+          ],
+          "obtenidos": [
+            "23",
+            "24",
+            "20",
+            "21",
+            "19"
+          ],
+          "rango": 1,
+          "latenciaMs": 1131,
+          "latenciaRerankMs": 1128,
+          "degradado": false,
+          "tokensEntrada": 1257,
+          "tokensSalida": 205,
+          "costoUsd": 0.000233,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r15",
+          "esperados": [
+            "26"
+          ],
+          "obtenidos": [
+            "26",
+            "27",
+            "28",
+            "29",
+            "30"
+          ],
+          "rango": 1,
+          "latenciaMs": 1424,
+          "latenciaRerankMs": 1421,
+          "degradado": false,
+          "tokensEntrada": 1341,
+          "tokensSalida": 205,
+          "costoUsd": 0.000245,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r16",
+          "esperados": [
+            "27"
+          ],
+          "obtenidos": [
+            "27",
+            "12",
+            "30",
+            "29",
+            "28"
+          ],
+          "rango": 1,
+          "latenciaMs": 1277,
+          "latenciaRerankMs": 1274,
+          "degradado": false,
+          "tokensEntrada": 1310,
+          "tokensSalida": 205,
+          "costoUsd": 0.000241,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r17",
+          "esperados": [
+            "28"
+          ],
+          "obtenidos": [
+            "28",
+            "27",
+            "29",
+            "30",
+            "26"
+          ],
+          "rango": 1,
+          "latenciaMs": 1469,
+          "latenciaRerankMs": 1466,
+          "degradado": false,
+          "tokensEntrada": 1457,
+          "tokensSalida": 205,
+          "costoUsd": 0.000261,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r18",
+          "esperados": [
+            "29"
+          ],
+          "obtenidos": [
+            "29",
+            "18",
+            "28",
+            "25",
+            "26"
+          ],
+          "rango": 1,
+          "latenciaMs": 1103,
+          "latenciaRerankMs": 1102,
+          "degradado": false,
+          "tokensEntrada": 1397,
+          "tokensSalida": 205,
+          "costoUsd": 0.000253,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Canales de comunicación con apoderados v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r19",
+          "esperados": [
+            "30"
+          ],
+          "obtenidos": [
+            "30",
+            "11",
+            "27",
+            "29",
+            "28"
+          ],
+          "rango": 1,
+          "latenciaMs": 1048,
+          "latenciaRerankMs": 1045,
+          "degradado": false,
+          "tokensEntrada": 1409,
+          "tokensSalida": 205,
+          "costoUsd": 0.000255,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r20",
+          "esperados": [
+            "33"
+          ],
+          "obtenidos": [
+            "33",
+            "34",
+            "32",
+            "31",
+            "35"
+          ],
+          "rango": 1,
+          "latenciaMs": 1224,
+          "latenciaRerankMs": 1222,
+          "degradado": false,
+          "tokensEntrada": 1408,
+          "tokensSalida": 205,
+          "costoUsd": 0.000255,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1"
+          ]
+        },
+        {
+          "id": "r21",
+          "esperados": [
+            "34"
+          ],
+          "obtenidos": [
+            "34",
+            "33",
+            "32",
+            "35",
+            "31"
+          ],
+          "rango": 1,
+          "latenciaMs": 1362,
+          "latenciaRerankMs": 1359,
+          "degradado": false,
+          "tokensEntrada": 1451,
+          "tokensSalida": 205,
+          "costoUsd": 0.000261,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1"
+          ]
+        },
+        {
+          "id": "r22",
+          "esperados": [
+            "35"
+          ],
+          "obtenidos": [
+            "35",
+            "32",
+            "33",
+            "20",
+            "36"
+          ],
+          "rango": 1,
+          "latenciaMs": 1365,
+          "latenciaRerankMs": 1362,
+          "degradado": false,
+          "tokensEntrada": 1335,
+          "tokensSalida": 205,
+          "costoUsd": 0.000244,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Uso de la plataforma y datos personales v1",
+            "Pensiones y pagos v1"
+          ]
+        },
+        {
+          "id": "r23",
+          "esperados": [
+            "36"
+          ],
+          "obtenidos": [
+            "36",
+            "32",
+            "34",
+            "35",
+            "33"
+          ],
+          "rango": 1,
+          "latenciaMs": 1399,
+          "latenciaRerankMs": 1397,
+          "degradado": false,
+          "tokensEntrada": 1419,
+          "tokensSalida": 205,
+          "costoUsd": 0.000256,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1"
+          ]
+        }
+      ]
+    },
+    {
+      "corrida": "llm-listwise",
+      "repeticion": 3,
+      "candidatos": 20,
+      "k": 5,
+      "modelo": "deepseek/deepseek-flash",
+      "agregado": {
+        "casos": 23,
+        "hit1": 1,
+        "hit3": 1,
+        "hit5": 1,
+        "mrr": 1,
+        "docHit1": 1,
+        "latenciaP50Ms": 1432,
+        "latenciaP95Ms": 1946,
+        "rerankP50Ms": 1430,
+        "rerankP95Ms": 1944,
+        "degradados": 0,
+        "tokensEntrada": 32245,
+        "tokensSalida": 4715,
+        "costoUsd": 0.005835
+      },
+      "porCaso": [
+        {
+          "id": "r01",
+          "esperados": [
+            "9"
+          ],
+          "obtenidos": [
+            "9",
+            "10",
+            "8",
+            "7",
+            "12"
+          ],
+          "rango": 1,
+          "latenciaMs": 1591,
+          "latenciaRerankMs": 1587,
+          "degradado": false,
+          "tokensEntrada": 1454,
+          "tokensSalida": 205,
+          "costoUsd": 0.000261,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r02",
+          "esperados": [
+            "10"
+          ],
+          "obtenidos": [
+            "10",
+            "9",
+            "8",
+            "12",
+            "11"
+          ],
+          "rango": 1,
+          "latenciaMs": 1204,
+          "latenciaRerankMs": 1201,
+          "degradado": false,
+          "tokensEntrada": 1442,
+          "tokensSalida": 205,
+          "costoUsd": 0.000259,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r03",
+          "esperados": [
+            "11"
+          ],
+          "obtenidos": [
+            "11",
+            "12",
+            "30",
+            "10",
+            "8"
+          ],
+          "rango": 1,
+          "latenciaMs": 1524,
+          "latenciaRerankMs": 1520,
+          "degradado": false,
+          "tokensEntrada": 1443,
+          "tokensSalida": 205,
+          "costoUsd": 0.000259,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r04",
+          "esperados": [
+            "11"
+          ],
+          "obtenidos": [
+            "11",
+            "30",
+            "12",
+            "7",
+            "14"
+          ],
+          "rango": 1,
+          "latenciaMs": 1313,
+          "latenciaRerankMs": 1312,
+          "degradado": false,
+          "tokensEntrada": 1451,
+          "tokensSalida": 205,
+          "costoUsd": 0.000261,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Canales de comunicación con apoderados v1"
+          ]
+        },
+        {
+          "id": "r05",
+          "esperados": [
+            "12"
+          ],
+          "obtenidos": [
+            "12",
+            "11",
+            "10",
+            "30",
+            "8"
+          ],
+          "rango": 1,
+          "latenciaMs": 1946,
+          "latenciaRerankMs": 1944,
+          "degradado": false,
+          "tokensEntrada": 1416,
+          "tokensSalida": 205,
+          "costoUsd": 0.000256,
+          "documentos": [
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r06",
+          "esperados": [
+            "15"
+          ],
+          "obtenidos": [
+            "15",
+            "29",
+            "23",
+            "18",
+            "9"
+          ],
+          "rango": 1,
+          "latenciaMs": 1173,
+          "latenciaRerankMs": 1171,
+          "degradado": false,
+          "tokensEntrada": 1493,
+          "tokensSalida": 205,
+          "costoUsd": 0.000266,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Evaluación y calificaciones v1",
+            "Uso de la plataforma y datos personales v1",
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r07",
+          "esperados": [
+            "15"
+          ],
+          "obtenidos": [
+            "15",
+            "11",
+            "34",
+            "32",
+            "23"
+          ],
+          "rango": 1,
+          "latenciaMs": 1456,
+          "latenciaRerankMs": 1453,
+          "degradado": false,
+          "tokensEntrada": 1373,
+          "tokensSalida": 205,
+          "costoUsd": 0.00025,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r08",
+          "esperados": [
+            "16"
+          ],
+          "obtenidos": [
+            "16",
+            "12",
+            "17",
+            "15",
+            "11"
+          ],
+          "rango": 1,
+          "latenciaMs": 2153,
+          "latenciaRerankMs": 2150,
+          "degradado": false,
+          "tokensEntrada": 1463,
+          "tokensSalida": 205,
+          "costoUsd": 0.000262,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r09",
+          "esperados": [
+            "17"
+          ],
+          "obtenidos": [
+            "17",
+            "16",
+            "20",
+            "22",
+            "11"
+          ],
+          "rango": 1,
+          "latenciaMs": 1603,
+          "latenciaRerankMs": 1600,
+          "degradado": false,
+          "tokensEntrada": 1496,
+          "tokensSalida": 205,
+          "costoUsd": 0.000267,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r10",
+          "esperados": [
+            "18"
+          ],
+          "obtenidos": [
+            "18",
+            "15",
+            "29",
+            "13",
+            "11"
+          ],
+          "rango": 1,
+          "latenciaMs": 1513,
+          "latenciaRerankMs": 1510,
+          "degradado": false,
+          "tokensEntrada": 1405,
+          "tokensSalida": 205,
+          "costoUsd": 0.000254,
+          "documentos": [
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Evaluación y calificaciones v1",
+            "Canales de comunicación con apoderados v1",
+            "Reglamento de asistencia y tardanzas v2"
+          ]
+        },
+        {
+          "id": "r11",
+          "esperados": [
+            "21"
+          ],
+          "obtenidos": [
+            "21",
+            "28",
+            "14",
+            "20",
+            "22"
+          ],
+          "rango": 1,
+          "latenciaMs": 1393,
+          "latenciaRerankMs": 1390,
+          "degradado": false,
+          "tokensEntrada": 1280,
+          "tokensSalida": 205,
+          "costoUsd": 0.000237,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Evaluación y calificaciones v1",
+            "Canales de comunicación con apoderados v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r12",
+          "esperados": [
+            "22"
+          ],
+          "obtenidos": [
+            "22",
+            "14",
+            "17",
+            "20",
+            "23"
+          ],
+          "rango": 1,
+          "latenciaMs": 1504,
+          "latenciaRerankMs": 1501,
+          "degradado": false,
+          "tokensEntrada": 1398,
+          "tokensSalida": 205,
+          "costoUsd": 0.000253,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Canales de comunicación con apoderados v1",
+            "Canales de comunicación con apoderados v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r13",
+          "esperados": [
+            "24"
+          ],
+          "obtenidos": [
+            "24",
+            "23",
+            "20",
+            "19",
+            "21"
+          ],
+          "rango": 1,
+          "latenciaMs": 1352,
+          "latenciaRerankMs": 1350,
+          "degradado": false,
+          "tokensEntrada": 1347,
+          "tokensSalida": 205,
+          "costoUsd": 0.000246,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r14",
+          "esperados": [
+            "23"
+          ],
+          "obtenidos": [
+            "23",
+            "24",
+            "20",
+            "21",
+            "19"
+          ],
+          "rango": 1,
+          "latenciaMs": 1403,
+          "latenciaRerankMs": 1400,
+          "degradado": false,
+          "tokensEntrada": 1257,
+          "tokensSalida": 205,
+          "costoUsd": 0.000233,
+          "documentos": [
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        },
+        {
+          "id": "r15",
+          "esperados": [
+            "26"
+          ],
+          "obtenidos": [
+            "26",
+            "27",
+            "28",
+            "29",
+            "30"
+          ],
+          "rango": 1,
+          "latenciaMs": 1562,
+          "latenciaRerankMs": 1560,
+          "degradado": false,
+          "tokensEntrada": 1341,
+          "tokensSalida": 205,
+          "costoUsd": 0.000245,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r16",
+          "esperados": [
+            "27"
+          ],
+          "obtenidos": [
+            "27",
+            "12",
+            "30",
+            "29",
+            "28"
+          ],
+          "rango": 1,
+          "latenciaMs": 1432,
+          "latenciaRerankMs": 1430,
+          "degradado": false,
+          "tokensEntrada": 1310,
+          "tokensSalida": 205,
+          "costoUsd": 0.000241,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r17",
+          "esperados": [
+            "28"
+          ],
+          "obtenidos": [
+            "28",
+            "27",
+            "29",
+            "30",
+            "26"
+          ],
+          "rango": 1,
+          "latenciaMs": 1169,
+          "latenciaRerankMs": 1167,
+          "degradado": false,
+          "tokensEntrada": 1457,
+          "tokensSalida": 205,
+          "costoUsd": 0.000261,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r18",
+          "esperados": [
+            "29"
+          ],
+          "obtenidos": [
+            "29",
+            "18",
+            "28",
+            "25",
+            "27"
+          ],
+          "rango": 1,
+          "latenciaMs": 1176,
+          "latenciaRerankMs": 1172,
+          "degradado": false,
+          "tokensEntrada": 1397,
+          "tokensSalida": 205,
+          "costoUsd": 0.000253,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Canales de comunicación con apoderados v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r19",
+          "esperados": [
+            "30"
+          ],
+          "obtenidos": [
+            "30",
+            "11",
+            "27",
+            "29",
+            "28"
+          ],
+          "rango": 1,
+          "latenciaMs": 1649,
+          "latenciaRerankMs": 1645,
+          "degradado": false,
+          "tokensEntrada": 1409,
+          "tokensSalida": 205,
+          "costoUsd": 0.000255,
+          "documentos": [
+            "Evaluación y calificaciones v1",
+            "Reglamento de asistencia y tardanzas v2",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1",
+            "Evaluación y calificaciones v1"
+          ]
+        },
+        {
+          "id": "r20",
+          "esperados": [
+            "33"
+          ],
+          "obtenidos": [
+            "33",
+            "34",
+            "32",
+            "31",
+            "35"
+          ],
+          "rango": 1,
+          "latenciaMs": 1375,
+          "latenciaRerankMs": 1371,
+          "degradado": false,
+          "tokensEntrada": 1408,
+          "tokensSalida": 205,
+          "costoUsd": 0.000255,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1"
+          ]
+        },
+        {
+          "id": "r21",
+          "esperados": [
+            "34"
+          ],
+          "obtenidos": [
+            "34",
+            "33",
+            "32",
+            "35",
+            "31"
+          ],
+          "rango": 1,
+          "latenciaMs": 1457,
+          "latenciaRerankMs": 1454,
+          "degradado": false,
+          "tokensEntrada": 1451,
+          "tokensSalida": 205,
+          "costoUsd": 0.000261,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1"
+          ]
+        },
+        {
+          "id": "r22",
+          "esperados": [
+            "35"
+          ],
+          "obtenidos": [
+            "35",
+            "32",
+            "36",
+            "20",
+            "33"
+          ],
+          "rango": 1,
+          "latenciaMs": 1395,
+          "latenciaRerankMs": 1393,
+          "degradado": false,
+          "tokensEntrada": 1335,
+          "tokensSalida": 205,
+          "costoUsd": 0.000244,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Uso de la plataforma y datos personales v1",
+            "Pensiones y pagos v1"
+          ]
+        },
+        {
+          "id": "r23",
+          "esperados": [
+            "36"
+          ],
+          "obtenidos": [
+            "36",
+            "32",
+            "35",
+            "34",
+            "23"
+          ],
+          "rango": 1,
+          "latenciaMs": 1396,
+          "latenciaRerankMs": 1394,
+          "degradado": false,
+          "tokensEntrada": 1419,
+          "tokensSalida": 205,
+          "costoUsd": 0.000256,
+          "documentos": [
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Pensiones y pagos v1",
+            "Uso de la plataforma y datos personales v1"
+          ]
+        }
+      ]
+    }
+  ]
+}

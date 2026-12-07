@@ -1,0 +1,7 @@
+{
+  "name": "@step/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Esquemas Zod compartidos: fuente única de contratos HTTP entre servicios",
+  "dependencies": { "zod": "^4.0.0" }
+}

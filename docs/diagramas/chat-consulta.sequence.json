@@ -1,0 +1,499 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Chat: consulta de asistencia y promedio",
+    "output": "chat-consulta.sequence.html",
+    "column_fit": "spread",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "puerta",
+        "label": "Puerta y contexto",
+        "focus": [
+          "padre",
+          "portal",
+          "lms"
+        ],
+        "note": "El servidor arma el contexto con los hijos de la sesión."
+      },
+      {
+        "id": "decision",
+        "label": "Jev y modelo",
+        "focus": [
+          "agente",
+          "jev",
+          "cola",
+          "modelo",
+          "log"
+        ],
+        "note": "Jev acota o decide el modelo; todo pasa por la cola."
+      },
+      {
+        "id": "datos",
+        "label": "Herramientas y LMS",
+        "focus": [
+          "agente",
+          "herr",
+          "lms"
+        ],
+        "note": "Las cifras salen del LMS y de cálculos deterministas."
+      },
+      {
+        "id": "aclaracion",
+        "label": "Dos hijos",
+        "focus": [
+          "herr",
+          "agente",
+          "portal",
+          "padre"
+        ],
+        "note": "Si hay ambigüedad, se pregunta de cuál hijo."
+      }
+    ],
+    "viewBox": [
+      1060,
+      1213
+    ]
+  },
+  "participants": [
+    {
+      "id": "padre",
+      "type": "external",
+      "label": "Padre",
+      "sublabel": "useChat"
+    },
+    {
+      "id": "portal",
+      "type": "backend",
+      "label": "Portal",
+      "sublabel": "ruta y contexto"
+    },
+    {
+      "id": "lms",
+      "type": "database",
+      "label": "LMS mock",
+      "sublabel": "datos"
+    },
+    {
+      "id": "herr",
+      "type": "backend",
+      "label": "Tools",
+      "sublabel": "herramientas"
+    },
+    {
+      "id": "agente",
+      "type": "backend",
+      "label": "Agente",
+      "sublabel": "bucle"
+    },
+    {
+      "id": "jev",
+      "type": "backend",
+      "label": "Jev",
+      "sublabel": "intención"
+    },
+    {
+      "id": "cola",
+      "type": "messagebus",
+      "label": "Cola",
+      "sublabel": "fetchConCola"
+    },
+    {
+      "id": "modelo",
+      "type": "cloud",
+      "label": "DeepSeek",
+      "sublabel": "y Groq"
+    },
+    {
+      "id": "log",
+      "type": "messagebus",
+      "label": "Rastro",
+      "sublabel": "decision_log"
+    }
+  ],
+  "segments": [
+    {
+      "from": 164,
+      "to": 260,
+      "label": "Puerta y contexto"
+    },
+    {
+      "from": 269,
+      "to": 394,
+      "label": "Jev"
+    },
+    {
+      "from": 403,
+      "to": 760,
+      "label": "Modelo y herramientas"
+    },
+    {
+      "from": 769,
+      "to": 952,
+      "label": "Verificación y cierre"
+    },
+    {
+      "from": 961,
+      "to": 1086,
+      "label": "Variante: dos hijos"
+    }
+  ],
+  "messages": [
+    {
+      "id": "post",
+      "from": "padre",
+      "to": "portal",
+      "y": 190,
+      "label": "POST /api/chat",
+      "variant": "emphasis"
+    },
+    {
+      "id": "hijos",
+      "from": "portal",
+      "to": "lms",
+      "y": 219,
+      "label": "hijosDeApoderado",
+      "variant": "security"
+    },
+    {
+      "id": "hijos-r",
+      "from": "lms",
+      "to": "portal",
+      "y": 248,
+      "label": "hijos del padre",
+      "variant": "return"
+    },
+    {
+      "id": "run",
+      "from": "portal",
+      "to": "agente",
+      "y": 295,
+      "label": "ejecutarAgente",
+      "variant": "emphasis"
+    },
+    {
+      "id": "jev",
+      "from": "agente",
+      "to": "jev",
+      "y": 324,
+      "label": "enrutar(pregunta)",
+      "variant": "default"
+    },
+    {
+      "id": "jev-r",
+      "from": "jev",
+      "to": "agente",
+      "y": 353,
+      "label": "intención o modelo",
+      "variant": "return"
+    },
+    {
+      "id": "log-ruteo",
+      "from": "agente",
+      "to": "log",
+      "y": 382,
+      "label": "evento ruteo",
+      "variant": "dashed"
+    },
+    {
+      "id": "llm1",
+      "from": "agente",
+      "to": "cola",
+      "y": 429,
+      "label": "generateText",
+      "variant": "emphasis"
+    },
+    {
+      "id": "post1",
+      "from": "cola",
+      "to": "modelo",
+      "y": 458,
+      "label": "POST con ritmo",
+      "variant": "default"
+    },
+    {
+      "id": "tc",
+      "from": "modelo",
+      "to": "agente",
+      "y": 487,
+      "label": "tool-call",
+      "variant": "return"
+    },
+    {
+      "id": "t-asis",
+      "from": "agente",
+      "to": "herr",
+      "y": 516,
+      "label": "consultar_asistencia",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lms-asis",
+      "from": "herr",
+      "to": "lms",
+      "y": 545,
+      "label": "GET asistencia",
+      "variant": "default"
+    },
+    {
+      "id": "lms-asis-r",
+      "from": "lms",
+      "to": "herr",
+      "y": 574,
+      "label": "registros",
+      "variant": "return"
+    },
+    {
+      "id": "asis-r",
+      "from": "herr",
+      "to": "agente",
+      "y": 603,
+      "label": "cifras calculadas",
+      "variant": "return"
+    },
+    {
+      "id": "t-notas",
+      "from": "agente",
+      "to": "herr",
+      "y": 632,
+      "label": "consultar_notas",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lms-notas",
+      "from": "herr",
+      "to": "lms",
+      "y": 661,
+      "label": "GET notas",
+      "variant": "default"
+    },
+    {
+      "id": "lms-notas-r",
+      "from": "lms",
+      "to": "herr",
+      "y": 690,
+      "label": "notas",
+      "variant": "return"
+    },
+    {
+      "id": "notas-r",
+      "from": "herr",
+      "to": "agente",
+      "y": 719,
+      "label": "promedios",
+      "variant": "return"
+    },
+    {
+      "id": "log-herr",
+      "from": "agente",
+      "to": "log",
+      "y": 748,
+      "label": "evento herramienta",
+      "variant": "dashed"
+    },
+    {
+      "id": "llm2",
+      "from": "agente",
+      "to": "cola",
+      "y": 795,
+      "label": "2.ª llamada",
+      "variant": "emphasis"
+    },
+    {
+      "id": "post2",
+      "from": "cola",
+      "to": "modelo",
+      "y": 824,
+      "label": "POST con ritmo",
+      "variant": "default"
+    },
+    {
+      "id": "final",
+      "from": "modelo",
+      "to": "agente",
+      "y": 853,
+      "label": "texto final",
+      "variant": "return"
+    },
+    {
+      "id": "verif",
+      "from": "agente",
+      "to": "portal",
+      "y": 882,
+      "label": "texto verificado",
+      "variant": "security"
+    },
+    {
+      "id": "log-fin",
+      "from": "agente",
+      "to": "log",
+      "y": 911,
+      "label": "modelo + traza MLflow",
+      "variant": "dashed"
+    },
+    {
+      "id": "stream",
+      "from": "portal",
+      "to": "padre",
+      "y": 940,
+      "label": "pasos y texto",
+      "variant": "return"
+    },
+    {
+      "id": "aclar",
+      "from": "herr",
+      "to": "agente",
+      "y": 987,
+      "label": "necesitaAclaracion",
+      "variant": "security"
+    },
+    {
+      "id": "aclar-d",
+      "from": "agente",
+      "to": "portal",
+      "y": 1016,
+      "label": "data-aclaracion",
+      "variant": "default"
+    },
+    {
+      "id": "aclar-p",
+      "from": "portal",
+      "to": "padre",
+      "y": 1045,
+      "label": "¿De cuál hijo?",
+      "variant": "return"
+    },
+    {
+      "id": "aclar-r",
+      "from": "padre",
+      "to": "portal",
+      "y": 1074,
+      "label": "«De Ana»: turno nuevo",
+      "variant": "emphasis"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "portal",
+      "from": 184,
+      "to": 946,
+      "type": "backend"
+    },
+    {
+      "participant": "lms",
+      "from": 213,
+      "to": 254,
+      "type": "database"
+    },
+    {
+      "participant": "agente",
+      "from": 289,
+      "to": 917,
+      "type": "backend"
+    },
+    {
+      "participant": "jev",
+      "from": 318,
+      "to": 359,
+      "type": "backend"
+    },
+    {
+      "participant": "cola",
+      "from": 423,
+      "to": 464,
+      "type": "messagebus"
+    },
+    {
+      "participant": "cola",
+      "from": 789,
+      "to": 830,
+      "type": "messagebus"
+    },
+    {
+      "participant": "modelo",
+      "from": 452,
+      "to": 493,
+      "type": "cloud"
+    },
+    {
+      "participant": "modelo",
+      "from": 818,
+      "to": 859,
+      "type": "cloud"
+    },
+    {
+      "participant": "herr",
+      "from": 510,
+      "to": 609,
+      "type": "backend"
+    },
+    {
+      "participant": "herr",
+      "from": 626,
+      "to": 725,
+      "type": "backend"
+    },
+    {
+      "participant": "lms",
+      "from": 539,
+      "to": 580,
+      "type": "database"
+    },
+    {
+      "participant": "lms",
+      "from": 655,
+      "to": 696,
+      "type": "database"
+    },
+    {
+      "participant": "herr",
+      "from": 981,
+      "to": 993,
+      "type": "backend"
+    },
+    {
+      "participant": "agente",
+      "from": 981,
+      "to": 1022,
+      "type": "backend"
+    },
+    {
+      "participant": "portal",
+      "from": 1010,
+      "to": 1080,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Quién decide qué",
+      "items": [
+        "Los hijos salen del servidor (LMS y vínculos con RLS), nunca del modelo",
+        "El modelo solo pasa un nombre o alias; las cifras salen de funciones deterministas",
+        "Una pregunta con dos intenciones puede quedar bajo 0,8: decide el modelo con todas las herramientas"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Dos hijos",
+      "items": [
+        "Sin nombre y con dos hijos, la herramienta devuelve necesitaAclaracion con las opciones",
+        "«Ambos» consulta a cada hijo en paralelo",
+        "Con un nombre ajeno responde no encontrado y no toca el LMS"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Rastro y verificación",
+      "items": [
+        "verificarCifras compara el texto con las cifras de las herramientas",
+        "decision_log registra ruteo, herramientas y modelo con el mismo trace_id",
+        "Los pasos llegan en vivo y el texto al cerrar el bucle"
+      ]
+    }
+  ]
+}

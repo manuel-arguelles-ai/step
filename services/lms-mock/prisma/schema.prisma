@@ -1,0 +1,186 @@
+// D05/D06: Prisma sobre SQLite porque el LMS es un servicio aparte con su propia base ligera, sin compartir Postgres con el portal.
+// Las fechas van como texto YYYY-MM-DD: SQLite no tiene tipo fecha y así evito desfases de zona horaria.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Guardian {
+  id           String    @id
+  slug         String    @unique
+  givenName    String
+  familyName1  String
+  familyName2  String
+  email        String    @unique
+  relationship String // padre | madre
+  students     Student[]
+}
+
+model Student {
+  id          String   @id
+  slug        String   @unique
+  givenName   String
+  familyName1 String
+  familyName2 String
+  sex         String // M | F
+  birthDate   String
+  grade       String   @default("") // grado escolar en palabras, coherente con birthDate; el default solo permite el db push sobre una base ya sembrada (la siembra lo llena siempre)
+  section     String // A | B
+  guardianId  String
+  guardian    Guardian @relation(fields: [guardianId], references: [id])
+
+  enrollments    Enrollment[]
+  results        Result[]
+  attendance     Attendance[]
+  justifications AbsenceJustification[]
+  messages       Message[]
+  conduct        Conduct[]
+  comments       TeacherComment[]
+
+  @@index([guardianId])
+}
+
+model Teacher {
+  id          String   @id
+  givenName   String
+  familyName1 String
+  familyName2 String
+  courses     Course[]
+  tutorias    Conduct[]
+  comments    TeacherComment[]
+}
+
+model Course {
+  id          String       @id
+  name        String
+  teacherId   String
+  teacher     Teacher      @relation(fields: [teacherId], references: [id])
+  topics      Topic[]
+  lineItems   LineItem[]
+  enrollments Enrollment[]
+  comments    TeacherComment[]
+}
+
+model Topic {
+  id        String     @id
+  courseId  String
+  course    Course     @relation(fields: [courseId], references: [id])
+  position  Int
+  title     String
+  bimester  Int
+  lineItems LineItem[]
+
+  @@index([courseId])
+}
+
+model Enrollment {
+  id        String  @id
+  studentId String
+  courseId  String
+  section   String
+  student   Student @relation(fields: [studentId], references: [id])
+  course    Course  @relation(fields: [courseId], references: [id])
+
+  @@unique([studentId, courseId])
+}
+
+model LineItem {
+  id       String   @id
+  courseId String
+  topicId  String
+  bimester Int
+  kind     String // practica | examen
+  title    String
+  date     String
+  course   Course   @relation(fields: [courseId], references: [id])
+  topic    Topic    @relation(fields: [topicId], references: [id])
+  results  Result[]
+
+  @@index([courseId, bimester])
+}
+
+model Result {
+  id         String   @id
+  lineItemId String
+  studentId  String
+  score      Int
+  lineItem   LineItem @relation(fields: [lineItemId], references: [id])
+  student    Student  @relation(fields: [studentId], references: [id])
+
+  @@unique([lineItemId, studentId])
+  @@index([studentId])
+}
+
+model Attendance {
+  id        String  @id
+  studentId String
+  date      String
+  status    String // presente | tardanza | falta | falta_justificada
+  student   Student @relation(fields: [studentId], references: [id])
+
+  @@unique([studentId, date])
+}
+
+model AbsenceJustification {
+  id              String  @id
+  studentId       String
+  date            String
+  reason          String
+  status          String // pendiente | aprobada | rechazada
+  requestedBy     String // rol que la solicitó
+  createdAt       String
+  decidedAt       String?
+  decisionComment String?
+  student         Student @relation(fields: [studentId], references: [id])
+
+  @@index([studentId])
+}
+
+model Message {
+  id         String  @id
+  studentId  String
+  guardianId String
+  body       String
+  visibility String // solo_hijo | hijo_y_docentes
+  status     String
+  createdAt  String
+  student    Student @relation(fields: [studentId], references: [id])
+
+  @@index([studentId])
+}
+
+// Spec 015: conducta por bimestre con la escala de MINEDU (AD, A, B, C) y el comentario del tutor de la sección.
+model Conduct {
+  id        String  @id
+  studentId String
+  bimester  Int
+  grade     String // AD | A | B | C
+  comment   String
+  tutorId   String
+  date      String
+  student   Student @relation(fields: [studentId], references: [id])
+  tutor     Teacher @relation(fields: [tutorId], references: [id])
+
+  @@unique([studentId, bimester])
+}
+
+// Spec 015: comentario del docente por alumno, curso y bimestre (una o dos frases).
+model TeacherComment {
+  id        String  @id
+  studentId String
+  courseId  String
+  bimester  Int
+  teacherId String
+  date      String
+  body      String
+  student   Student @relation(fields: [studentId], references: [id])
+  course    Course  @relation(fields: [courseId], references: [id])
+  teacher   Teacher @relation(fields: [teacherId], references: [id])
+
+  @@unique([studentId, courseId, bimester])
+  @@index([studentId])
+}

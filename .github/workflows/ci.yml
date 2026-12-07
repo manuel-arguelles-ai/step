@@ -1,0 +1,132 @@
+# D39: CI híbrido. Un job de Node (tipos, Vitest, evaluaciones del producto en TypeScript y fronteras entre módulos) y otro de Python
+# (pytest de la ingesta): cada lenguaje con su herramienta y un solo flujo. Lo que necesita claves reales se salta solo, sin secretos aquí.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Postgres llega como contenedor de servicio en 127.0.0.1:5433 (el mismo puerto que el clúster de desarrollo), con auth trust
+  # porque roles.sql crea los roles sin contraseña (D38). STEP_DB_EXTERNA=1 evita que el setup de db/ intente db/dev/up.sh.
+  STEP_DB_HOST: 127.0.0.1
+  STEP_DB_PORT: "5433"
+  STEP_DB_EXTERNA: "1"
+
+jobs:
+  node:
+    name: Node (tipos, Vitest, evals, fronteras)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            contracts/package-lock.json
+            db/package-lock.json
+            services/lms-mock/package-lock.json
+            services/mcp/package-lock.json
+
+      - name: Instalar dependencias
+        run: |
+          npm ci
+          npm ci --prefix contracts
+          npm ci --prefix db
+          npm ci --prefix services/lms-mock
+          npm ci --prefix services/mcp
+
+      - name: Generar el cliente de Prisma del lms-mock
+        working-directory: services/lms-mock
+        run: npx prisma generate
+
+      - name: Tipos
+        run: |
+          npx tsc --noEmit
+          npx tsc --noEmit -p evals
+          npx tsc --noEmit -p db
+          (cd services/lms-mock && npx tsc --noEmit -p tsconfig.json)
+          (cd services/mcp && npx tsc --noEmit)
+
+      - name: Fronteras entre módulos
+        run: npx vitest run --project unit tests/unit/fronteras.test.ts
+
+      - name: Vitest de la raíz (unit, integración y portal)
+        run: npx vitest run
+
+      - name: Evaluaciones del producto (puntuadores y datasets)
+        run: npx vitest run -c evals/vitest.config.ts
+
+      - name: Vitest de db (RLS, roles, migraciones)
+        working-directory: db
+        run: npx vitest run
+
+      - name: Vitest del lms-mock
+        working-directory: services/lms-mock
+        run: npx vitest run
+
+      - name: Vitest del MCP
+        working-directory: services/mcp
+        run: npx vitest run
+
+  python:
+    name: Python (pytest de la ingesta)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+
+      # Las pruebas migran su base con el ejecutor de db/ (npm run migrate), así que el job necesita Node para eso.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: db/package-lock.json
+
+      - name: Dependencias del migrador
+        run: npm ci --prefix db
+
+      - name: Tesseract con español
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-spa
+          echo "TESSDATA_PREFIX=$(dirname "$(dpkg -L tesseract-ocr-spa | grep 'spa.traineddata$')")" >> "$GITHUB_ENV"
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: services/ingesta/uv.lock
+
+      - name: pytest
+        working-directory: services/ingesta
+        run: uv run --locked pytest -q -rs

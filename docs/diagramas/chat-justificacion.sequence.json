@@ -1,0 +1,525 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Chat: justificar una falta",
+    "output": "chat-justificacion.sequence.html",
+    "column_fit": "spread",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "propone",
+        "label": "El agente propone",
+        "focus": [
+          "padre",
+          "portal",
+          "agente",
+          "herr",
+          "lms",
+          "pg"
+        ],
+        "note": "Solo lectura: el agente devuelve una propuesta y nada se escribe."
+      },
+      {
+        "id": "confirma",
+        "label": "El padre confirma",
+        "focus": [
+          "padre",
+          "portal",
+          "lms",
+          "pg"
+        ],
+        "note": "El clic crea la solicitud pendiente, con idempotencia."
+      },
+      {
+        "id": "decide",
+        "label": "Secretaría decide",
+        "focus": [
+          "sec",
+          "portal",
+          "lms",
+          "pg"
+        ],
+        "note": "Una persona aprueba o rechaza; el agente nunca."
+      },
+      {
+        "id": "ve",
+        "label": "El padre la ve",
+        "focus": [
+          "padre",
+          "portal",
+          "lms",
+          "pg"
+        ],
+        "note": "La lista del padre muestra el estado y el comentario."
+      }
+    ],
+    "viewBox": [
+      1060,
+      1253
+    ]
+  },
+  "participants": [
+    {
+      "id": "padre",
+      "type": "external",
+      "label": "Padre",
+      "sublabel": "chat y tarjeta"
+    },
+    {
+      "id": "portal",
+      "type": "backend",
+      "label": "Portal",
+      "sublabel": "rutas de API"
+    },
+    {
+      "id": "agente",
+      "type": "backend",
+      "label": "Agente",
+      "sublabel": "bucle"
+    },
+    {
+      "id": "modelo",
+      "type": "cloud",
+      "label": "DeepSeek",
+      "sublabel": "y Groq"
+    },
+    {
+      "id": "herr",
+      "type": "backend",
+      "label": "Tools",
+      "sublabel": "herramientas"
+    },
+    {
+      "id": "lms",
+      "type": "database",
+      "label": "LMS mock",
+      "sublabel": "asistencia"
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "RLS y registro"
+    },
+    {
+      "id": "sec",
+      "type": "external",
+      "label": "Secretaría",
+      "sublabel": "panel"
+    }
+  ],
+  "segments": [
+    {
+      "from": 164,
+      "to": 579,
+      "label": "El agente propone"
+    },
+    {
+      "from": 588,
+      "to": 800,
+      "label": "El padre confirma"
+    },
+    {
+      "from": 809,
+      "to": 992,
+      "label": "Secretaría decide"
+    },
+    {
+      "from": 1001,
+      "to": 1126,
+      "label": "El padre la ve"
+    }
+  ],
+  "messages": [
+    {
+      "id": "chat",
+      "from": "padre",
+      "to": "portal",
+      "y": 190,
+      "label": "POST /api/chat",
+      "variant": "emphasis"
+    },
+    {
+      "id": "run",
+      "from": "portal",
+      "to": "agente",
+      "y": 219,
+      "label": "ejecutarAgente",
+      "variant": "emphasis"
+    },
+    {
+      "id": "llm1",
+      "from": "agente",
+      "to": "modelo",
+      "y": 248,
+      "label": "generateText",
+      "variant": "default"
+    },
+    {
+      "id": "tc",
+      "from": "modelo",
+      "to": "agente",
+      "y": 277,
+      "label": "tool-call",
+      "variant": "return"
+    },
+    {
+      "id": "t-just",
+      "from": "agente",
+      "to": "herr",
+      "y": 306,
+      "label": "solicitar_justificacion",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lms-asis",
+      "from": "herr",
+      "to": "lms",
+      "y": 335,
+      "label": "GET asistencia del día",
+      "variant": "default"
+    },
+    {
+      "id": "lms-asis-r",
+      "from": "lms",
+      "to": "herr",
+      "y": 364,
+      "label": "estado: falta",
+      "variant": "return"
+    },
+    {
+      "id": "pg-lee",
+      "from": "herr",
+      "to": "pg",
+      "y": 393,
+      "label": "justificacionesDe",
+      "variant": "default"
+    },
+    {
+      "id": "pg-lee-r",
+      "from": "pg",
+      "to": "herr",
+      "y": 422,
+      "label": "sin solicitud abierta",
+      "variant": "return"
+    },
+    {
+      "id": "prop",
+      "from": "herr",
+      "to": "agente",
+      "y": 451,
+      "label": "propuesta, enviado: false",
+      "variant": "security"
+    },
+    {
+      "id": "llm2",
+      "from": "agente",
+      "to": "modelo",
+      "y": 480,
+      "label": "2.ª llamada",
+      "variant": "default"
+    },
+    {
+      "id": "txt",
+      "from": "modelo",
+      "to": "agente",
+      "y": 509,
+      "label": "texto",
+      "variant": "return"
+    },
+    {
+      "id": "res",
+      "from": "agente",
+      "to": "portal",
+      "y": 538,
+      "label": "texto + propuesta",
+      "variant": "return"
+    },
+    {
+      "id": "tarjeta",
+      "from": "portal",
+      "to": "padre",
+      "y": 567,
+      "label": "data-propuesta: tarjeta",
+      "variant": "return"
+    },
+    {
+      "id": "post",
+      "from": "padre",
+      "to": "portal",
+      "y": 614,
+      "label": "POST + clave idempotencia",
+      "variant": "emphasis"
+    },
+    {
+      "id": "vinculo",
+      "from": "portal",
+      "to": "pg",
+      "y": 643,
+      "label": "vínculo bajo RLS",
+      "variant": "security"
+    },
+    {
+      "id": "lms-crea",
+      "from": "portal",
+      "to": "lms",
+      "y": 672,
+      "label": "POST justificación",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lms-crea-r",
+      "from": "lms",
+      "to": "portal",
+      "y": 701,
+      "label": "pendiente + id",
+      "variant": "return"
+    },
+    {
+      "id": "pg-ins",
+      "from": "portal",
+      "to": "pg",
+      "y": 730,
+      "label": "INSERT solicitud pendiente",
+      "variant": "emphasis"
+    },
+    {
+      "id": "log-creada",
+      "from": "portal",
+      "to": "pg",
+      "y": 759,
+      "label": "decision_log: solicitud_creada",
+      "variant": "dashed"
+    },
+    {
+      "id": "r201",
+      "from": "portal",
+      "to": "padre",
+      "y": 788,
+      "label": "201 pendiente",
+      "variant": "return"
+    },
+    {
+      "id": "decide",
+      "from": "sec",
+      "to": "portal",
+      "y": 835,
+      "label": "POST decisión + comentario",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lock",
+      "from": "portal",
+      "to": "pg",
+      "y": 864,
+      "label": "FOR UPDATE, sigue pendiente",
+      "variant": "security"
+    },
+    {
+      "id": "lms-patch",
+      "from": "portal",
+      "to": "lms",
+      "y": 893,
+      "label": "PATCH aprobada",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lms-patch-r",
+      "from": "lms",
+      "to": "portal",
+      "y": 922,
+      "label": "falta_justificada",
+      "variant": "return"
+    },
+    {
+      "id": "log-dec",
+      "from": "portal",
+      "to": "pg",
+      "y": 951,
+      "label": "decision_secretaria",
+      "variant": "dashed"
+    },
+    {
+      "id": "r200",
+      "from": "portal",
+      "to": "sec",
+      "y": 980,
+      "label": "200 aprobada",
+      "variant": "return"
+    },
+    {
+      "id": "get",
+      "from": "padre",
+      "to": "portal",
+      "y": 1027,
+      "label": "GET /api/solicitudes",
+      "variant": "default"
+    },
+    {
+      "id": "pg-sol",
+      "from": "portal",
+      "to": "pg",
+      "y": 1056,
+      "label": "solicitudes con RLS",
+      "variant": "default"
+    },
+    {
+      "id": "lms-just",
+      "from": "portal",
+      "to": "lms",
+      "y": 1085,
+      "label": "justificaciones",
+      "variant": "default"
+    },
+    {
+      "id": "vista",
+      "from": "portal",
+      "to": "padre",
+      "y": 1114,
+      "label": "aprobada + comentario",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "portal",
+      "from": 184,
+      "to": 573,
+      "type": "backend"
+    },
+    {
+      "participant": "agente",
+      "from": 213,
+      "to": 544,
+      "type": "backend"
+    },
+    {
+      "participant": "modelo",
+      "from": 242,
+      "to": 283,
+      "type": "cloud"
+    },
+    {
+      "participant": "modelo",
+      "from": 474,
+      "to": 515,
+      "type": "cloud"
+    },
+    {
+      "participant": "herr",
+      "from": 300,
+      "to": 457,
+      "type": "backend"
+    },
+    {
+      "participant": "lms",
+      "from": 329,
+      "to": 370,
+      "type": "database"
+    },
+    {
+      "participant": "pg",
+      "from": 387,
+      "to": 428,
+      "type": "database"
+    },
+    {
+      "participant": "portal",
+      "from": 608,
+      "to": 794,
+      "type": "backend"
+    },
+    {
+      "participant": "pg",
+      "from": 637,
+      "to": 649,
+      "type": "database"
+    },
+    {
+      "participant": "lms",
+      "from": 666,
+      "to": 707,
+      "type": "database"
+    },
+    {
+      "participant": "pg",
+      "from": 724,
+      "to": 765,
+      "type": "database"
+    },
+    {
+      "participant": "portal",
+      "from": 829,
+      "to": 986,
+      "type": "backend"
+    },
+    {
+      "participant": "pg",
+      "from": 858,
+      "to": 870,
+      "type": "database"
+    },
+    {
+      "participant": "lms",
+      "from": 887,
+      "to": 928,
+      "type": "database"
+    },
+    {
+      "participant": "pg",
+      "from": 945,
+      "to": 957,
+      "type": "database"
+    },
+    {
+      "participant": "portal",
+      "from": 1021,
+      "to": 1120,
+      "type": "backend"
+    },
+    {
+      "participant": "pg",
+      "from": 1050,
+      "to": 1062,
+      "type": "database"
+    },
+    {
+      "participant": "lms",
+      "from": 1079,
+      "to": 1091,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "El agente solo propone",
+      "items": [
+        "solicitar_justificacion lee la asistencia del día y devuelve una propuesta, no escribe",
+        "En el chat, crearJustificacion está cerrada: lanza un error",
+        "La tarjeta se arma con la salida de la herramienta, no con el texto del modelo"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "El clic del padre escribe",
+      "items": [
+        "La ruta de confirmación exige confirmado: true y una clave de idempotencia",
+        "La clave queda atada a una huella del contenido: doble clic no duplica y otra carga con la misma clave da 422",
+        "Se crea pendiente en el LMS y en step dentro de una transacción con RLS"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Una persona decide",
+      "items": [
+        "Solo el rol secretaría aprueba o rechaza, con comentario obligatorio",
+        "La asistencia sigue en falta hasta que se apruebe",
+        "La decisión queda en decision_log con el mismo trace_id de la solicitud"
+      ]
+    }
+  ]
+}

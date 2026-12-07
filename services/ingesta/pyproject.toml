@@ -1,0 +1,30 @@
+[project]
+name = "step-ingesta"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.29.0",
+    "psycopg[binary]>=3",
+    # Licencia: PyMuPDF es AGPL-3.0 (Artifex). Aceptable en esta demo local; en un producto cerrado exige licencia
+    # comercial o cambiar de extractor. Fijado <1.27 por peso (ver README, Limitaciones).
+    "pymupdf>=1.26,<1.27",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[project.scripts]
+ingesta = "step_ingesta.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/step_ingesta"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests", "src"]

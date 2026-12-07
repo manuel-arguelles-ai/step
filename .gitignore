@@ -1,0 +1,48 @@
+node_modules/
+.next/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+*.sqlite
+*.sqlite-journal
+.vscode/
+.pgdata/
+*.local.json
+.venv/
+.tessdata/
+.test/
+mlruns/
+mlflow.db
+*.db
+
+# Matriz de decisiones generada (artefacto de compilación; se regenera con docs/decisiones/construir_matriz.py)
+docs/decisiones/matriz-decisiones.html
+
+# Generados por Next y TypeScript en cada compilación
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Almacén local de MLflow (scripts/mlflow.sh)
+infra/mlflow/
+
+# Compilación del e2e, artefactos de Playwright y entorno local de scripts/dev.sh
+.next-*/
+test-results/
+playwright-report/
+.dev/
+
+# Salida simulada de correos, tickets y avisos de la automatización (puede traer nombres de la demo)
+.automatizacion/
+
+# Capturas de la validación de punta a punta: se hacen con la persona local y muestran sus nombres.
+# Se regeneran con scripts/k-punta-a-punta.sh.
+docs/evidencia/capturas-k/
+docs/evidencia/capturas-correcciones-k/
+
+# Salidas locales de las skills de calidad (.claude/skills/qa-step-*) y cachés de Python
+.qa/
+__pycache__/

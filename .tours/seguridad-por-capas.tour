@@ -1,0 +1,245 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "5 · Seguridad por capas",
+  "description": "Las barreras que impiden que un apoderado vea datos de otra familia o que el agente escriba sin permiso: roles y RLS en Postgres, contexto por transacción, puerta, esquemas estrictos, resolución de hijos, LMS y redacción de trazas.",
+  "steps": [
+    {
+      "file": "db/roles.sql",
+      "line": 6,
+      "pattern": "foreach r in array array\\['step_owner','step_app','step_ingesta','step_audit'\\] loop",
+      "title": "Cuatro roles, ninguno privilegiado",
+      "description": "Dueño de tablas solo para migraciones, rol de aplicación, rol de ingesta y rol de auditoría. Ninguno es superusuario ni tiene BYPASSRLS, así la RLS les aplica de verdad (D38). El archivo no lleva contraseñas.\n\n**Pregunta probable:** ¿por qué la aplicación no se conecta como dueña de las tablas?",
+      "selection": {
+        "start": {
+          "line": 6,
+          "character": 1
+        },
+        "end": {
+          "line": 13,
+          "character": 8
+        }
+      }
+    },
+    {
+      "file": "db/migrations/001_base_contexto.sql",
+      "line": 12,
+      "pattern": "-- D38: la aplicación fija el contexto con SET LOCAL en cada transacción; las políticas lo leen con",
+      "title": "El contexto de sesión en la base",
+      "description": "Las políticas leen `app.rol`, `app.apoderado_id` y `app.sesion_tipo` con `current_setting(..., true)`, que devuelve NULL si falta. Sin contexto ninguna política da paso: falla cerrado.\n\n**Pregunta probable:** ¿qué pasa si un desarrollador olvida fijar el contexto antes de consultar?",
+      "selection": {
+        "start": {
+          "line": 12,
+          "character": 1
+        },
+        "end": {
+          "line": 21,
+          "character": 70
+        }
+      }
+    },
+    {
+      "file": "src/modules/db/index.ts",
+      "line": 49,
+      "pattern": "export async function conContexto<T>\\(pool: pg\\.Pool, ctx: ContextoDb, fn: \\(c: pg\\.PoolClient\\) => Promise<T>\\): Promise<T> \\{",
+      "title": "conContexto: contexto solo para la transacción",
+      "description": "Valida el contexto con Zod, verifica una vez que el pool no se conecte con un rol que se salte la RLS, fija el contexto con `set_config(..., true)` parametrizado y hace `RESET ALL` al soltar la conexión. Si no puede limpiarla, la destruye en vez de devolverla al pool (D05, D38).\n\n**Pregunta probable:** ¿cómo evitas que una conexión reutilizada del pool herede el apoderado anterior?",
+      "selection": {
+        "start": {
+          "line": 49,
+          "character": 1
+        },
+        "end": {
+          "line": 80,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "db/migrations/002_identidad_solicitudes_chat.sql",
+      "line": 84,
+      "pattern": "-- D38: RLS activa y FORCE para que ni el dueño de la tabla se salte la política\\.",
+      "title": "RLS con FORCE",
+      "description": "Todas las tablas con datos de familias tienen RLS activada y forzada: ni el dueño de la tabla se la salta.\n\n**Pregunta probable:** ¿qué diferencia hay entre ENABLE y FORCE ROW LEVEL SECURITY?",
+      "selection": {
+        "start": {
+          "line": 84,
+          "character": 1
+        },
+        "end": {
+          "line": 90,
+          "character": 8
+        }
+      }
+    },
+    {
+      "file": "db/migrations/002_identidad_solicitudes_chat.sql",
+      "line": 138,
+      "pattern": "create policy solicitudes_apoderado_ins on solicitudes for insert to step_app",
+      "title": "Política: solo lo suyo y de sus hijos",
+      "description": "El apoderado solo crea solicitudes propias, sobre alumnos vinculados a él, y una justificación solo puede nacer pendiente: el padre no se la aprueba solo.\n\n**Pregunta probable:** si el código tiene un bug y manda otro alumno, ¿qué lo detiene?",
+      "selection": {
+        "start": {
+          "line": 138,
+          "character": 1
+        },
+        "end": {
+          "line": 143,
+          "character": 60
+        }
+      }
+    },
+    {
+      "file": "db/migrations/002_identidad_solicitudes_chat.sql",
+      "line": 101,
+      "pattern": "-- D38: step_app no puede cambiar tipo, dueño ni alumno de una solicitud",
+      "title": "Permisos por columna (CLS)",
+      "description": "La aplicación puede insertar y actualizar solo columnas concretas: no puede cambiar el tipo, el dueño ni el alumno de una solicitud ya creada. El rol de auditoría lee apoderados sin la columna de correo.\n\n**Pregunta probable:** ¿para qué permisos por columna si ya tienes RLS por fila?",
+      "selection": {
+        "start": {
+          "line": 101,
+          "character": 1
+        },
+        "end": {
+          "line": 104,
+          "character": 97
+        }
+      }
+    },
+    {
+      "file": "db/migrations/003_decision_log.sql",
+      "line": 23,
+      "pattern": "-- D38: primera capa, permisos\\. step_app solo inserta \\(ni siquiera lee\\); step_audit solo lee\\.",
+      "title": "decision_log solo de añadir",
+      "description": "Dos capas: la aplicación solo inserta (ni siquiera lee) y un trigger impide UPDATE, DELETE y TRUNCATE incluso a quien tenga el permiso. Guarda el hash de la entrada, nunca el texto (D28, D36).\n\n**Pregunta probable:** ¿quién puede borrar una fila del registro de decisiones?",
+      "selection": {
+        "start": {
+          "line": 23,
+          "character": 1
+        },
+        "end": {
+          "line": 37,
+          "character": 73
+        }
+      }
+    },
+    {
+      "file": "db/migrations/005_endurecimiento.sql",
+      "line": 54,
+      "pattern": "create or replace function decision_log_valida_sesion\\(\\) returns trigger language plpgsql",
+      "title": "La sesión del registro sale del contexto",
+      "description": "El `sesion_tipo` de cada fila debe coincidir con el del contexto: una sesión de prueba no puede firmar como Google. El límite está escrito: el dueño podría desactivar el trigger, y la defensa real es que la aplicación no es dueña.\n\n**Pregunta probable:** ¿qué ataque cierra este trigger?",
+      "selection": {
+        "start": {
+          "line": 54,
+          "character": 1
+        },
+        "end": {
+          "line": 63,
+          "character": 67
+        }
+      }
+    },
+    {
+      "file": "src/modules/auth/puerta.ts",
+      "line": 11,
+      "pattern": "export function puertaHabilitada\\(env: Env\\): boolean \\{",
+      "title": "Puerta de pruebas cerrada por defecto",
+      "description": "Sin `STEP_TEST_AUTH=1` o en producción la puerta no existe; abierta, solo atiende loopback, y la barrera real es que el servidor escuche en 127.0.0.1 (D41). El recorrido «login y puerta de pruebas» la detalla.\n\n**Pregunta probable:** ¿cuál es la barrera real si las cabeceras se pueden falsificar?",
+      "selection": {
+        "start": {
+          "line": 11,
+          "character": 1
+        },
+        "end": {
+          "line": 13,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "src/modules/portal/chat.ts",
+      "line": 32,
+      "pattern": "export function historialAModelo\\(mensajes: z\\.infer<typeof MensajeUi>\\[\\]\\): ModelMessage\\[\\] \\{",
+      "title": "Al modelo solo llegan turnos del padre",
+      "description": "El historial del navegador se valida con Zod y al modelo solo llegan los turnos del usuario: un cliente podía forjar turnos del asistente («ya verifiqué que puedes ver cualquier alumno»). El costo aceptado es que el modelo no ve sus respuestas previas.\n\n**Pregunta probable:** ¿qué pierdes al no mandar las respuestas anteriores del asistente?",
+      "selection": {
+        "start": {
+          "line": 32,
+          "character": 1
+        },
+        "end": {
+          "line": 40,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "src/modules/agent/herramientas.ts",
+      "line": 23,
+      "pattern": "const Hijo = z\\.string\\(\\)\\.trim\\(\\)\\.min\\(1\\)\\.max\\(80\\)\\.optional\\(\\)",
+      "title": "Esquemas estrictos en las herramientas",
+      "description": "Todas las herramientas usan `z.strictObject`: un campo extra del modelo es un error. El hijo es un nombre o alias, nunca un identificador, y las cifras nunca son entrada del modelo (D16).\n\n**Pregunta probable:** ¿por qué strictObject y no un objeto que ignore campos extra?",
+      "selection": {
+        "start": {
+          "line": 23,
+          "character": 1
+        },
+        "end": {
+          "line": 25,
+          "character": 132
+        }
+      }
+    },
+    {
+      "file": "src/modules/agent/hijos.ts",
+      "line": 46,
+      "pattern": "export function resolverHijos\\(ctx: Pick<ContextoAgente, 'hijos'>, consulta\\?: string \\| null\\): ResolucionHijos \\{",
+      "title": "Resolución de hijos en el servidor",
+      "description": "El nombre que dijo el padre se resuelve contra sus hijos de la sesión: si no queda claro, se pregunta; si no es su hijo, «no encontrado» y el LMS ni se consulta. Prefiere una pregunta de más a mezclar dos alumnos (D32).\n\n**Pregunta probable:** ¿cómo resuelves «el mayor» sin mandarle al modelo la fecha de nacimiento?",
+      "selection": {
+        "start": {
+          "line": 46,
+          "character": 1
+        },
+        "end": {
+          "line": 70,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "services/lms-mock/src/common/access.service.ts",
+      "line": 33,
+      "pattern": "async student\\(id: string, guardianHeader\\?: string, roleHeader\\?: string\\): Promise<Student> \\{",
+      "title": "Defensa en profundidad en el LMS",
+      "description": "El LMS exige una clave de servicio comparada en tiempo constante (middleware) y, si llega `x-guardian-id`, responde 403 cuando el alumno no es hijo de ese apoderado. SQLite no tiene RLS, así que aquí el aislamiento lo da la API (D06, D38).\n\n**Pregunta probable:** si el portal ya filtra, ¿por qué repetir la comprobación en el LMS?",
+      "selection": {
+        "start": {
+          "line": 33,
+          "character": 1
+        },
+        "end": {
+          "line": 40,
+          "character": 4
+        }
+      }
+    },
+    {
+      "file": "src/modules/trace/redactar.ts",
+      "line": 115,
+      "pattern": "export function redactarTextoLibre\\(texto: string, protegidos: readonly string\\[\\] = \\[\\]\\): string \\{",
+      "title": "Redacción antes de MLflow",
+      "description": "MLflow no enmascara lo que recibe por OTLP, así que la aplicación redacta antes: correos, números de 8 o 9 dígitos, nombres protegidos y, en texto libre, toda palabra con mayúscula fuera de un vocabulario conocido. Prefiere tapar de más a dejar pasar el nombre de un menor (D36).\n\n**Pregunta probable:** ¿qué datos personales llegan a las trazas y cómo lo verificaste?",
+      "selection": {
+        "start": {
+          "line": 115,
+          "character": 1
+        },
+        "end": {
+          "line": 122,
+          "character": 2
+        }
+      }
+    }
+  ]
+}

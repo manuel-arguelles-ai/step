@@ -1,0 +1,1105 @@
+{
+  "meta": {
+    "proyecto": "STEP",
+    "descripcion": "Registro de decisiones de diseño del proyecto STEP. Estado de la decisión: elegida (cerrada) o pendiente (con una opción sugerida y las alternativas).",
+    "leyenda": {
+      "grupo": {
+        "requisito": "Requisito técnico del proyecto",
+        "deseable": "Deseable",
+        "interna": "Decisión interna de diseño"
+      },
+      "opcion.estado": {
+        "elegida": "Opción cerrada",
+        "sugerida": "Opción recomendada mientras la decisión está pendiente",
+        "alternativa": "Otra opción sobre la mesa",
+        "descartada": "Opción evaluada y rechazada"
+      }
+    }
+  },
+  "glosario": [
+    {
+      "termino": "MCP (Model Context Protocol)",
+      "definicion": "Protocolo abierto, creado por Anthropic, para que una aplicación de IA se conecte a herramientas y datos a través de servidores estándar. No orquesta nada por sí mismo: expone herramientas que un modelo puede llamar."
+    },
+    {
+      "termino": "Contrato de API",
+      "definicion": "Acuerdo escrito entre dos servicios: qué rutas existen, qué reciben y qué devuelven. En STEP, es lo único que el agente conoce del LMS."
+    },
+    {
+      "termino": "Conector (adaptador)",
+      "definicion": "Módulo que traduce entre nuestro contrato y un sistema externo. Si cambia el sistema, solo se reescribe el conector."
+    },
+    {
+      "termino": "OneRoster",
+      "definicion": "Estándar de 1EdTech para intercambiar entre sistemas educativos usuarios, clases, matrículas y notas. Versión 1.2: servicios de rostering, gradebook y resources; enlace REST o CSV."
+    },
+    {
+      "termino": "LTI",
+      "definicion": "Otro estándar de 1EdTech: permite lanzar herramientas externas desde dentro de un LMS. No es un contrato de datos."
+    },
+    {
+      "termino": "FastAPI",
+      "definicion": "Framework web de Python con validación por tipos y documentación OpenAPI automática. En Node, lo más parecido en espíritu es Fastify; NestJS se parece más en el uso de decoradores."
+    },
+    {
+      "termino": "Fastify / NestJS / Express",
+      "definicion": "Frameworks HTTP de Node.js. Fastify: ligero, valida por esquema. NestJS: estructura fuerte con módulos y decoradores. Express: el más extendido y el más básico, sin validación por defecto."
+    },
+    {
+      "termino": "RAG",
+      "definicion": "Recuperar fragmentos relevantes de documentos y entregárselos al modelo para que responda citándolos."
+    },
+    {
+      "termino": "Embedding",
+      "definicion": "Vector de números que representa el significado de un texto; textos parecidos quedan cerca."
+    },
+    {
+      "termino": "pgvector / HNSW",
+      "definicion": "pgvector: extensión de Postgres para guardar vectores. HNSW: tipo de índice para buscar vecinos cercanos con rapidez."
+    },
+    {
+      "termino": "OpenTelemetry (OTel)",
+      "definicion": "Estándar abierto para emitir trazas, métricas y registros desde una aplicación."
+    },
+    {
+      "termino": "trace_id",
+      "definicion": "Identificador que une todos los pasos de una misma respuesta, para poder reconstruirla."
+    },
+    {
+      "termino": "Jev",
+      "definicion": "Clasificador de TypeSafe: responde preguntas de sí/no, elección o puntaje con una probabilidad. No genera texto; aquí decide a qué intención corresponde cada mensaje."
+    },
+    {
+      "termino": "n8n",
+      "definicion": "Herramienta de automatización de flujos, visual y autoalojable, que conecta servicios mediante webhooks y nodos."
+    },
+    {
+      "termino": "Webhook",
+      "definicion": "Llamada HTTP que un sistema hace a otro cuando ocurre un evento."
+    },
+    {
+      "termino": "ADR",
+      "definicion": "Registro de decisión de arquitectura: una decisión por archivo, con alternativas y consecuencias."
+    },
+    {
+      "termino": "SDD / TDD",
+      "definicion": "SDD: desarrollo guiado por especificaciones, se escribe la spec antes del código. TDD: se escribe la prueba antes de la implementación."
+    },
+    {
+      "termino": "RLS / CLS",
+      "definicion": "Seguridad a nivel de fila (RLS) y de columna (CLS) en Postgres: la base decide qué filas y columnas puede ver cada rol, aunque la aplicación falle."
+    },
+    {
+      "termino": "Zod",
+      "definicion": "Biblioteca de TypeScript para definir esquemas y validar datos en ejecución; sirve para forzar contratos y generar JSON Schema."
+    },
+    {
+      "termino": "Resend",
+      "definicion": "Servicio de envío de correo por API. Un dominio verificado permite enviar desde direcciones propias; una clave acotada solo puede enviar desde ese dominio."
+    }
+  ],
+  "decisiones": [
+    {
+      "id": "D01",
+      "grupo": "requisito",
+      "titulo": "Forma de la solución",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Monolito modular `step` + LMS como servicio separado (`lms-mock`)",
+          "estado": "elegida",
+          "razon": "El agente solo conoce un contrato HTTP, no la base del LMS; refleja lo más probable en producción y mantiene la parte agéntica probada en conjunto."
+        },
+        {
+          "id": "b",
+          "label": "Todo en un solo proceso y una sola base",
+          "estado": "descartada",
+          "razon": "Acopla el agente al esquema del LMS y no demuestra la frontera."
+        },
+        {
+          "id": "c",
+          "label": "Un microservicio por módulo (agente, router, RAG, trazas)",
+          "estado": "descartada",
+          "razon": "Costo de red, despliegue y observabilidad sin beneficio: ninguno tiene ciclo de vida independiente hoy."
+        },
+        {
+          "id": "d",
+          "label": "Monorepo con workspaces y paquetes por módulo",
+          "estado": "descartada",
+          "razon": "Aún no hay paquetes con dependencias compartidas y comandos propios; añade configuración sin beneficio."
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "grupo": "requisito",
+      "titulo": "Lenguaje y framework del portal",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Next.js (App Router) + React + TypeScript",
+          "estado": "elegida",
+          "razon": "Es el stack elegido; permite componentes de servidor para que la clave del LLM no llegue al navegador."
+        },
+        {
+          "id": "b",
+          "label": "SPA con Vite + React",
+          "estado": "descartada",
+          "razon": "No es Next.js, y obligaría a otra capa de servidor para proteger secretos."
+        },
+        {
+          "id": "c",
+          "label": "Interfaz en Python (Streamlit, Gradio)",
+          "estado": "descartada",
+          "razon": "Se aparta del stack elegido."
+        }
+      ]
+    },
+    {
+      "id": "D03",
+      "grupo": "requisito",
+      "titulo": "Framework HTTP del `lms-mock`",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Fastify",
+          "estado": "descartada",
+          "razon": "Ya usado en Noiton (Fastify 5, con pruebas); validación por esquema y buen rendimiento; poca ceremonia para un servicio pequeño."
+        },
+        {
+          "id": "b",
+          "label": "NestJS",
+          "estado": "elegida",
+          "razon": "Usado en la app de la boda; estructura fuerte, pero más ceremonia y tiempo para un LMS simulado."
+        },
+        {
+          "id": "c",
+          "label": "Hono",
+          "estado": "descartada",
+          "razon": "Muy ligero y moderno, pero sin evidencia previa propia: riesgo de curva con poco tiempo."
+        },
+        {
+          "id": "d",
+          "label": "Express",
+          "estado": "descartada",
+          "razon": "Conocido por todos, pero sin tipado ni validación por defecto."
+        }
+      ]
+    },
+    {
+      "id": "D04",
+      "grupo": "requisito",
+      "titulo": "Base de datos de `step`",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Postgres con pgvector (índice HNSW)",
+          "estado": "elegida",
+          "razon": "Un solo almacén para datos, vectores del RAG y registro de decisiones; Postgres 17 y pgvector ya instalados en el equipo."
+        },
+        {
+          "id": "b",
+          "label": "SQLite también en `step`",
+          "estado": "descartada",
+          "razon": "Sin índice HNSW para vectores y menor aislamiento para mezclar datos, vectores y decisiones."
+        },
+        {
+          "id": "c",
+          "label": "Postgres + base vectorial aparte (Qdrant, Chroma)",
+          "estado": "descartada",
+          "razon": "Otro servicio que operar sin necesidad: pgvector alcanza."
+        }
+      ]
+    },
+    {
+      "id": "D05",
+      "grupo": "requisito",
+      "titulo": "Acceso a datos (ORM)",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Prisma en ambos servicios (vectores con SQL explícito)",
+          "estado": "descartada",
+          "razon": "En `step` la seguridad por filas y por columnas y las funciones de las herramientas se resuelven mejor con SQL explícito sobre Postgres."
+        },
+        {
+          "id": "b",
+          "label": "Drizzle",
+          "estado": "descartada",
+          "razon": "Sin experiencia previa propia."
+        },
+        {
+          "id": "c",
+          "label": "SQL directo en ambos servicios",
+          "estado": "descartada",
+          "razon": "Para el `lms-mock` el autor prefiere Prisma por rapidez y por parametrización segura por defecto."
+        },
+        {
+          "id": "d",
+          "label": "Híbrido: `step` con SQL directo (node-postgres) sobre Postgres con RLS y CLS y migraciones SQL versionadas; `lms-mock` con Prisma sobre SQLite",
+          "estado": "elegida",
+          "razon": "Decisión del autor: la seguridad por filas y por columnas y las funciones para las llamadas a herramientas viven en Postgres con SQL explícito; Prisma agiliza el LMS simulado."
+        }
+      ]
+    },
+    {
+      "id": "D06",
+      "grupo": "requisito",
+      "titulo": "Base de datos del `lms-mock`",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "SQLite con base propia",
+          "estado": "elegida",
+          "razon": "SQLite hace que el agente no pueda depender del motor del LMS."
+        },
+        {
+          "id": "b",
+          "label": "Postgres también en el LMS simulado",
+          "estado": "descartada",
+          "razon": "No distingue las dos bases."
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "grupo": "requisito",
+      "titulo": "Proveedor de identidad del apoderado",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Auth.js con Google (modo prueba, usuario de prueba registrado)",
+          "estado": "elegida",
+          "razon": "Decisión del autor: entrar con Gmail; el vínculo apoderado-alumno lo resuelve el servidor."
+        },
+        {
+          "id": "b",
+          "label": "Enlace mágico por correo",
+          "estado": "descartada",
+          "razon": "Exige correo saliente configurado; no aporta al demo."
+        }
+      ]
+    },
+    {
+      "id": "D08",
+      "grupo": "requisito",
+      "titulo": "Modo demo de entrada sin Google",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Modo demo solo con variable explícita, apagado por defecto",
+          "estado": "descartada",
+          "razon": "Plan B si Google falla en vivo, sin dejar una puerta abierta en producción."
+        },
+        {
+          "id": "b",
+          "label": "Solo Google, sin modo demo",
+          "estado": "elegida",
+          "razon": "Más limpio, pero un fallo de red en una demostración no tendría salida."
+        },
+        {
+          "id": "c",
+          "label": "Modo demo siempre activo",
+          "estado": "descartada",
+          "razon": "Descartable: contradice el principio de que la verdad sale del servidor."
+        }
+      ]
+    },
+    {
+      "id": "D09",
+      "grupo": "requisito",
+      "titulo": "Método de pruebas",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "TDD obligatorio: prueba que falla, implementación mínima, refactor",
+          "estado": "elegida",
+          "razon": "Decisión del autor: Spec Kit trae las pruebas como opcionales, aquí son obligatorias."
+        },
+        {
+          "id": "b",
+          "label": "Pruebas después del código",
+          "estado": "descartada",
+          "razon": "Contradice la metodología declarada."
+        }
+      ]
+    },
+    {
+      "id": "D10",
+      "grupo": "requisito",
+      "titulo": "Herramientas de prueba",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Vitest (unitarias e integración) + supertest (API) + Playwright (extremo a extremo)",
+          "estado": "elegida",
+          "razon": "Ya usado en Noiton; Playwright cubre el recorrido del padre."
+        },
+        {
+          "id": "b",
+          "label": "Jest",
+          "estado": "descartada",
+          "razon": "Muy extendido, pero más configuración con TypeScript y módulos ES."
+        },
+        {
+          "id": "c",
+          "label": "node:test integrado",
+          "estado": "descartada",
+          "razon": "Sin dependencias, pero ecosistema más pobre para mocks y cobertura."
+        }
+      ]
+    },
+    {
+      "id": "D11",
+      "grupo": "requisito",
+      "titulo": "Control de versiones y flujo",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Repo privado, Conventional Commits con el porqué en el cuerpo, jueces y corridas documentadas",
+          "estado": "elegida",
+          "razon": "Se podrá mostrar la historia como evidencia de método; sin atribuciones a herramientas."
+        }
+      ]
+    },
+    {
+      "id": "D12",
+      "grupo": "requisito",
+      "titulo": "Orquestación local de servicios",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Docker Compose (Colima como motor)",
+          "estado": "elegida",
+          "razon": "Aísla el LMS de la solución agéntica."
+        }
+      ]
+    },
+    {
+      "id": "D13",
+      "grupo": "requisito",
+      "titulo": "Despliegue fuera de la laptop",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Demo local con Docker; despliegue opcional al VPS Hetzner con Compose después",
+          "estado": "elegida",
+          "razon": "El demo no depende de la red; el VPS ya existe. El despliegue no debe bloquear el recorrido central."
+        },
+        {
+          "id": "b",
+          "label": "Solo local, declarar el despliegue como siguiente fase",
+          "estado": "descartada",
+          "razon": "Menos riesgo, pero no muestra operación real."
+        },
+        {
+          "id": "c",
+          "label": "Nube administrada (Cloud Run, App Service)",
+          "estado": "descartada",
+          "razon": "Más fiel a producción, pero costo, configuración y tiempo que hoy no sobran."
+        }
+      ]
+    },
+    {
+      "id": "D14",
+      "grupo": "requisito",
+      "titulo": "Flujo de desarrollo asistido",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Spec Kit + skills `speckit-*` en `.claude/skills/` + AGENTS.md",
+          "estado": "elegida",
+          "razon": "SDD con herramienta oficial de GitHub; la evidencia es el propio repositorio y su historia."
+        }
+      ]
+    },
+    {
+      "id": "D15",
+      "grupo": "requisito",
+      "titulo": "Modelo de lenguaje del agente",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "DeepSeek con llamadas a herramientas",
+          "estado": "elegida",
+          "razon": "Decisión del autor: con datos simulados el proveedor extranjero no es un problema, y se declara."
+        },
+        {
+          "id": "b",
+          "label": "Otro proveedor",
+          "estado": "descartada",
+          "razon": "No fue la decisión de Manu."
+        }
+      ]
+    },
+    {
+      "id": "D16",
+      "grupo": "requisito",
+      "titulo": "Abstracción del proveedor del modelo",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Interfaz propia compatible con la API de OpenAI, con contratos validados con Zod; DeepSeek como implementación y Groq como respaldo",
+          "estado": "elegida",
+          "razon": "Permite pasar al modelo de respaldo si DeepSeek tarda o falla, sin tocar el agente; los contratos con esquemas se validan en ejecución."
+        },
+        {
+          "id": "b",
+          "label": "Llamar a DeepSeek directo",
+          "estado": "descartada",
+          "razon": "Menos código, pero sin salida si falla."
+        }
+      ]
+    },
+    {
+      "id": "D17",
+      "grupo": "requisito",
+      "titulo": "Bucle del agente",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Bucle propio tipado en TypeScript, reutilizando el patrón de TYV",
+          "estado": "descartada",
+          "razon": "Medido: 1 dependencia, 8 MB, arranque de 43 ms y misma exactitud que los demás. Máximo control y la más fácil de auditar; el costo es mantener tú los reintentos y el tratamiento de la API."
+        },
+        {
+          "id": "b",
+          "label": "Vercel AI SDK con la versión fijada y las reglas de seguridad en código propio",
+          "estado": "elegida",
+          "razon": "Medido: el que menos código usa (28 líneas) y devuelve `reasoning_content` de DeepSeek. Verificado: el más adoptado (46,7 M de descargas por semana). Riesgo: API en movimiento, por eso se fija la versión."
+        },
+        {
+          "id": "c",
+          "label": "LangGraph para JavaScript",
+          "estado": "descartada",
+          "razon": "Único con ejecución durable y reanudación de primera clase, pero pesa 106 MB, arranca 5 a 8 veces más lento y no devuelve `reasoning_content`. En STEP la aprobación humana va por una vía aparte, así que esa ventaja no se necesita."
+        },
+        {
+          "id": "d",
+          "label": "SDK de agentes de OpenAI para JavaScript",
+          "estado": "descartada",
+          "razon": "Funciona con DeepSeek, pero es pre-1.0, trae el envío de trazas a OpenAI activo por defecto (con datos de menores habría que sustituirlo) y no devuelve `reasoning_content`."
+        }
+      ]
+    },
+    {
+      "id": "D18",
+      "grupo": "requisito",
+      "titulo": "Skills propias del proyecto",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Una skill de proyecto que revise que cada decisión del agente tenga su `trace_id`",
+          "estado": "alternativa",
+          "razon": "Queda incluida como una de las skills propias."
+        },
+        {
+          "id": "b",
+          "label": "Solo las skills de Spec Kit",
+          "estado": "descartada",
+          "razon": "Cumple de forma mínima; menos evidencia propia."
+        },
+        {
+          "id": "c",
+          "label": "Skills de Spec Kit + skills propias adaptadas de tu conjunto de calidad y del generador de jueces, escritas para STEP",
+          "estado": "elegida",
+          "razon": "Decisión del autor: más evidencia propia y reutiliza lo que ya tiene."
+        }
+      ]
+    },
+    {
+      "id": "D19",
+      "grupo": "requisito",
+      "titulo": "Uso de MCP",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Servidor MCP en TypeScript (SDK oficial): consultas de lectura (hijos, asistencia, notas, sílabos) y solicitudes con estado; las justificaciones las aprueba secretaría (persona o agente revisor) y los mensajes al hijo los decide el padre",
+          "estado": "elegida",
+          "razon": "Es un requisito del diseño; la lectura va por el conector del LMS y toda escritura es una solicitud con estado. La aprobación depende del tipo: justificación, secretaría; mensaje al hijo, el padre decide el envío."
+        },
+        {
+          "id": "b",
+          "label": "Cliente MCP que consuma un servidor existente",
+          "estado": "descartada",
+          "razon": "Más fácil, pero muestra menos."
+        },
+        {
+          "id": "c",
+          "label": "Declararlo como siguiente fase",
+          "estado": "descartada",
+          "razon": "Deja sin cubrir un requisito del diseño."
+        }
+      ]
+    },
+    {
+      "id": "D20",
+      "grupo": "requisito",
+      "titulo": "Automatización de solicitudes",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Automatización propia en TypeScript dentro de `step`: aviso a secretaría por cada solicitud pendiente y resumen semanal por correo a cada apoderado, enviados con Resend, con el patrón de QhatuData (generar HTML, validar con captura, programar)",
+          "estado": "elegida",
+          "razon": "Reutiliza lo que ya funciona en producción en QhatuData (generación de HTML, envío con Resend, programación y skill validadora) y no depende de herramientas de terceros."
+        },
+        {
+          "id": "b",
+          "label": "Automatización propia en Python reutilizando directamente el código de QhatuData (`newsletter.py` y `send_newsletter.py`)",
+          "estado": "descartada",
+          "razon": "Máximo reuso, pero habría que convivir con otro lenguaje fuera del servicio de ingesta."
+        },
+        {
+          "id": "c",
+          "label": "n8n",
+          "estado": "descartada",
+          "razon": "Decisión del autor: no lo usa y construye sus propias automatizaciones; se declara como límite."
+        }
+      ]
+    },
+    {
+      "id": "D21",
+      "grupo": "deseable",
+      "titulo": "Lugar de Python en el proyecto",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Núcleo TypeScript; Python en el pipeline de ingesta documental",
+          "estado": "elegida",
+          "razon": "La ingesta (OCR, bloques de PDF) tiene sus mejores herramientas en Python; el resto del sistema se mantiene en una sola cadena de pruebas y tipos."
+        },
+        {
+          "id": "b",
+          "label": "Scripts de evaluación en Python",
+          "estado": "descartada",
+          "razon": "Cubre el deseable, pero duplica herramientas de prueba."
+        },
+        {
+          "id": "c",
+          "label": "Sin Python",
+          "estado": "descartada",
+          "razon": "Es deseable, no requisito; se declara como límite."
+        }
+      ]
+    },
+    {
+      "id": "D22",
+      "grupo": "deseable",
+      "titulo": "Almacén y embeddings del RAG",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "pgvector con índice HNSW y embeddings multilingües locales (bge-m3 vía Ollama)",
+          "estado": "elegida",
+          "razon": "Funciona sin depender de terceros durante una demostración y maneja bien el español."
+        },
+        {
+          "id": "b",
+          "label": "Embeddings por API remota",
+          "estado": "descartada",
+          "razon": "Dependencia externa en vivo y datos fuera de la máquina."
+        }
+      ]
+    },
+    {
+      "id": "D23",
+      "grupo": "deseable",
+      "titulo": "Fragmentación y recuperación",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Fragmentos por sección de política con metadatos de vigencia; recuperación vectorial con filtro de vigencia",
+          "estado": "descartada",
+          "razon": "Permite citar y declarar vigencia; es lo que pidieron los jueces."
+        },
+        {
+          "id": "b",
+          "label": "Búsqueda híbrida (vectorial + texto completo) con fusión de rangos",
+          "estado": "elegida",
+          "razon": "Mejor recuperación, más trabajo; candidata a siguiente fase."
+        },
+        {
+          "id": "c",
+          "label": "Fragmentos de tamaño fijo",
+          "estado": "descartada",
+          "razon": "Más simple, pero corta políticas por la mitad y complica la cita."
+        }
+      ]
+    },
+    {
+      "id": "D24",
+      "grupo": "deseable",
+      "titulo": "Formatos de entrada de las políticas",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Markdown como fuente y un PDF de ejemplo procesado con una librería de TypeScript",
+          "estado": "descartada",
+          "razon": "No cubre PDF escaneados ni la vigencia de documentos reales."
+        },
+        {
+          "id": "b",
+          "label": "Solo Markdown",
+          "estado": "descartada",
+          "razon": "No muestra procesamiento de documentos."
+        },
+        {
+          "id": "c",
+          "label": "Docling o Unstructured en Python",
+          "estado": "descartada",
+          "razon": "Decisión del autor: Docling no iría. Es pesado (suele traer modelos de varios GB, sin verificar aquí) y el disco es limitado."
+        },
+        {
+          "id": "d",
+          "label": "Servicio de ingesta en Python: SHA-256 por documento, PDF nativos con PyMuPDF por bloques, escaneados con OCR Tesseract, y metadatos de vigencia",
+          "estado": "elegida",
+          "razon": "Decisión del autor: los documentos llegan a veces como PDF nativo y a veces escaneados; la ingesta debe ser robusta e idempotente y llevar metadatos de vigencia."
+        }
+      ]
+    },
+    {
+      "id": "D25",
+      "grupo": "deseable",
+      "titulo": "Contrato del LMS simulado",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Contrato REST propio y mínimo (alumnos, asistencia, notas, sílabos), con nombres de recursos alineados a OneRoster donde coincidan",
+          "estado": "elegida",
+          "razon": "Alcanzable en horas. OneRoster 1.2 cubre usuarios, clases y matrículas (rostering) y notas (gradebook), pero la asistencia no está entre sus tres servicios; usar sus nombres donde coinciden deja el mapeo futuro casi hecho."
+        },
+        {
+          "id": "b",
+          "label": "OneRoster completo (rostering y gradebook, enlace REST con OAuth 2.0)",
+          "estado": "descartada",
+          "razon": "Es el estándar real de intercambio educativo (1EdTech, OneRoster 1.2), pero obliga a implementar mucho más y Se deja como siguiente fase. Queda nombrado como siguiente fase."
+        },
+        {
+          "id": "c",
+          "label": "Adaptador real al LMS de la institución",
+          "estado": "descartada",
+          "razon": "Es el destino de producción, pero su API no es visible desde fuera: se escribe cuando se sepa qué expone. El conector ya lo deja preparado."
+        },
+        {
+          "id": "d",
+          "label": "Adaptador a un LMS existente como Moodle",
+          "estado": "descartada",
+          "razon": "Muy realista, pero instalar y operar un LMS real no cabe en el plazo."
+        }
+      ]
+    },
+    {
+      "id": "D26",
+      "grupo": "interna",
+      "titulo": "Enrutador de intenciones",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Jev desde el inicio, con cada decisión registrada; si no alcanza el umbral decide el LLM con herramientas",
+          "estado": "elegida",
+          "razon": "Aporte arquitectónico pedido por Manu; Jev solo clasifica y no genera texto."
+        }
+      ]
+    },
+    {
+      "id": "D27",
+      "grupo": "interna",
+      "titulo": "Umbral de decisión de Jev",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Partir de 0,8 y calibrar con un conjunto de preguntas de padres",
+          "estado": "elegida",
+          "razon": "Decisión del autor: umbral inicial de 0,8. En otro enrutador ya funcionó 0,9, pero el lenguaje escolar es otro; el conjunto de prueba dirá si hay que moverlo."
+        },
+        {
+          "id": "b",
+          "label": "Umbral más bajo con confirmación al usuario",
+          "estado": "descartada",
+          "razon": "Menos escaladas, pero más riesgo de ruteo erróneo."
+        }
+      ]
+    },
+    {
+      "id": "D28",
+      "grupo": "interna",
+      "titulo": "Trazabilidad",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Registro de decisiones en Postgres (solo de añadir) + trazas OpenTelemetry enlazadas por `trace_id`",
+          "estado": "elegida",
+          "razon": "Toda decisión del agente y de Jev debe poder reconstruirse; decisión de Manu."
+        }
+      ]
+    },
+    {
+      "id": "D29",
+      "grupo": "interna",
+      "titulo": "Backend de trazas",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Jaeger en un solo contenedor",
+          "estado": "descartada",
+          "razon": "Ligero y suficiente para ver spans durante el demo."
+        },
+        {
+          "id": "b",
+          "label": "Langfuse autoalojado",
+          "estado": "descartada",
+          "razon": "Más completo para LLM (versiones de prompts, anotaciones), pero más piezas y más disco (a verificar)."
+        },
+        {
+          "id": "c",
+          "label": "Exportar a consola",
+          "estado": "descartada",
+          "razon": "Plan B sin infraestructura; menos vistoso."
+        },
+        {
+          "id": "d",
+          "label": "MLflow (3.6 o superior; probada la 3.18.0) como backend de trazas: recibe OpenTelemetry por HTTP, tiene SDK para TypeScript e integración con el Vercel AI SDK",
+          "estado": "elegida",
+          "razon": "Encaja: unifica trazas y corridas de evaluación en una sola herramienta que ya conoce (la usó en kaggle-agent). Verificado en la documentación de MLflow: ingesta OTLP desde la 3.6.0 (solo HTTP, no gRPC). Riesgo: es un servidor Python más en el Compose y el tamaño de su imagen no se ha verificado."
+        }
+      ]
+    },
+    {
+      "id": "D30",
+      "grupo": "interna",
+      "titulo": "Evaluación del producto",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Conjunto de prueba propio en TypeScript con Vitest y corridas registradas en `evals/runs/`",
+          "estado": "descartada",
+          "razon": "Una sola cadena de herramientas y corridas anotadas que se pueden mostrar."
+        },
+        {
+          "id": "b",
+          "label": "promptfoo",
+          "estado": "descartada",
+          "razon": "Herramienta específica de evaluación de prompts, pero otra dependencia a aprender (a verificar)."
+        },
+        {
+          "id": "c",
+          "label": "DeepEval con JevEval",
+          "estado": "descartada",
+          "razon": "Relacionado con Jev, pero está en Python."
+        },
+        {
+          "id": "d",
+          "label": "Conjunto de prueba propio en TypeScript con Vitest, y cada corrida registrada en MLflow (con copia en `evals/runs/`), evaluando también trazas ya guardadas",
+          "estado": "elegida",
+          "razon": "Decisión del autor: MLflow guarda parámetros, métricas y artefactos de cada corrida, y sirve para comparar versiones. El conjunto de prueba sigue siendo propio, dentro del repositorio."
+        }
+      ]
+    },
+    {
+      "id": "D31",
+      "grupo": "interna",
+      "titulo": "Justificar una inasistencia",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "El agente crea una solicitud pendiente; una persona de secretaría la aprueba",
+          "estado": "elegida",
+          "razon": "El agente no debe decidir lo que le toca a una persona."
+        },
+        {
+          "id": "b",
+          "label": "El agente justifica directamente al confirmar el padre",
+          "estado": "descartada",
+          "razon": "Registra una aprobación que no le corresponde."
+        }
+      ]
+    },
+    {
+      "id": "D32",
+      "grupo": "interna",
+      "titulo": "Padres con varios hijos",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "El agente pregunta de cuál hijo o si atiende ambos en paralelo (una llamada por hijo)",
+          "estado": "elegida",
+          "razon": "Evita mezclar datos entre alumnos."
+        }
+      ]
+    },
+    {
+      "id": "D33",
+      "grupo": "interna",
+      "titulo": "Mensaje y feedback al hijo",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Borrador que una persona revisa antes de enviarse, etiquetado como mensaje del apoderado",
+          "estado": "descartada",
+          "razon": "Evita regaños automáticos y confusión de autoría."
+        },
+        {
+          "id": "b",
+          "label": "El padre redacta el mensaje, con ayuda del agente si quiere, y decide el envío; elige si puede leerlo solo su hijo o también los docentes",
+          "estado": "elegida",
+          "razon": "Decisión del autor: la IA asiste la redacción (sugiere un ajuste, sin exagerar) pero el padre decide el envío y la visibilidad. Los jueces (docente y padre) advirtieron del riesgo de conflicto familiar si el mensaje sale sin cuidado."
+        },
+        {
+          "id": "c",
+          "label": "Dejarlo para una fase posterior",
+          "estado": "descartada",
+          "razon": "Reduce superficie de riesgo; recorta lo que Manu pidió."
+        }
+      ]
+    },
+    {
+      "id": "D34",
+      "grupo": "interna",
+      "titulo": "Datos simulados",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "40 alumnos con asistencia y notas del año; nombres peruanos con 5 % de extranjeros; apoderados mitad padres y mitad madres; un apoderado por alumno",
+          "estado": "elegida",
+          "razon": "Decisión del autor: la relación se ampliará después (varios apoderados, parentesco, permisos)."
+        },
+        {
+          "id": "b",
+          "label": "Cursos de mycertificationpractice.com",
+          "estado": "descartada",
+          "razon": "Son certificaciones, no un sílabo de academia."
+        }
+      ]
+    },
+    {
+      "id": "D35",
+      "grupo": "interna",
+      "titulo": "Cursos del colegio simulado",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Materias de academia pre-universitaria (Aritmética, Álgebra, Geometría, Razonamiento Verbal, etc.) con sílabo inventado",
+          "estado": "elegida",
+          "razon": "Coherente con el tipo de institución."
+        }
+      ]
+    },
+    {
+      "id": "D36",
+      "grupo": "interna",
+      "titulo": "Datos de menores y proveedor extranjero",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Solo datos simulados, declarado en voz alta; ningún dato real en ninguna etapa",
+          "estado": "elegida",
+          "razon": "Los jueces de seguridad y del director señalaron la Ley 29733 y el proveedor extranjero como el mayor riesgo legal."
+        }
+      ]
+    },
+    {
+      "id": "D37",
+      "grupo": "interna",
+      "titulo": "Canal de aviso a la institución",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "La automatización propia de D20 crea el ticket en Freshdesk y avisa por WhatsApp, ambos como adaptadores simulados en el demo; el correo sí sale por Resend",
+          "estado": "elegida",
+          "razon": "Refleja canales reales de la institución; simulados porque no hay acceso a sus cuentas."
+        },
+        {
+          "id": "b",
+          "label": "Solo correo electrónico a secretaría",
+          "estado": "descartada",
+          "razon": "Más simple y sin cuentas externas, pero no refleja sus canales."
+        },
+        {
+          "id": "c",
+          "label": "Solo una bandeja de solicitudes dentro de `step` para secretaría",
+          "estado": "descartada",
+          "razon": "Sin integraciones externas; las notificaciones se añaden después."
+        }
+      ]
+    },
+    {
+      "id": "D38",
+      "grupo": "requisito",
+      "titulo": "Roles y dueños de tablas en Postgres",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Separar roles: un dueño de tablas solo para migraciones, un rol de aplicación que no es dueño ni tiene BYPASSRLS, un rol propio para la ingesta con escritura solo en documentos y fragmentos, y un rol de solo lectura para auditoría; con FORCE ROW LEVEL SECURITY, permisos por columna (CLS) y un `audit_log` de solo inserción",
+          "estado": "elegida",
+          "razon": "La seguridad real la da la base: aunque falle la aplicación, el rol no puede leer filas de otro apoderado ni borrar el registro de decisiones. Los roles se crean con un script de inicialización del contenedor."
+        },
+        {
+          "id": "b",
+          "label": "Un solo rol de aplicación que además es dueño de las tablas",
+          "estado": "descartada",
+          "razon": "Más simple, pero el dueño de una tabla se salta RLS salvo que se use FORCE, y un fallo o una inyección tendría acceso total."
+        },
+        {
+          "id": "c",
+          "label": "Un rol de base de datos por apoderado",
+          "estado": "descartada",
+          "razon": "Aísla al máximo, pero no escala y complica el pool de conexiones; el patrón habitual es un rol de aplicación más una variable de sesión por transacción."
+        },
+        {
+          "id": "d",
+          "label": "Aislar solo en la aplicación, sin RLS",
+          "estado": "descartada",
+          "razon": "Contradice la decisión de que la seguridad real viva en SQL."
+        }
+      ]
+    },
+    {
+      "id": "D39",
+      "grupo": "requisito",
+      "titulo": "Integración continua",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "GitHub Actions con un job de Node (tipos, Vitest, evaluaciones del producto en TypeScript, verificación de fronteras entre módulos) y otro de Python (pytest de la ingesta)",
+          "estado": "elegida",
+          "razon": "Híbrido confirmado: cada lenguaje se prueba con su herramienta y un solo flujo los une."
+        },
+        {
+          "id": "b",
+          "label": "Evaluaciones del producto en Python",
+          "estado": "descartada",
+          "razon": "Se prefiere que las evaluaciones importen los módulos reales en TypeScript."
+        }
+      ]
+    },
+    {
+      "id": "D40",
+      "grupo": "interna",
+      "titulo": "Remitente de los correos de STEP",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "La dirección de coordinación académica de STEP con la clave acotada de STEP",
+          "estado": "elegida",
+          "razon": "El dominio ya está verificado en Resend: cero cambios de DNS y la clave solo puede enviar desde ahí."
+        },
+        {
+          "id": "b",
+          "label": "Un subdominio dedicado a notificaciones",
+          "estado": "descartada",
+          "razon": "Aísla la reputación de envío del resto del dominio, lo más correcto en producción; exige registrar el subdominio y sus registros DNS."
+        },
+        {
+          "id": "c",
+          "label": "El dominio de QhatuData",
+          "estado": "descartada",
+          "razon": "Ya está verificado, pero mezcla dos proyectos distintos."
+        },
+        {
+          "id": "d",
+          "label": "Modo de pruebas de Resend, sin dominio propio",
+          "estado": "descartada",
+          "razon": "Sin configuración, pero solo envía a la propia cuenta y no sirve para simular varios padres."
+        }
+      ]
+    },
+    {
+      "id": "D41",
+      "grupo": "requisito",
+      "titulo": "Acceso de pruebas sin Google",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Puerta de pruebas apagada por defecto: se enciende con una variable explícita, solo en local, solo con apoderados simulados, con sesiones marcadas como de prueba y una prueba que verifica que está cerrada",
+          "estado": "elegida",
+          "razon": "Permite validar el recorrido completo y simular a dos padres sin depender de cuentas de Google, sin dejar una puerta abierta en producción."
+        },
+        {
+          "id": "b",
+          "label": "Solo Google, sin ninguna entrada alternativa",
+          "estado": "descartada",
+          "razon": "No se puede validar de forma automática ni simular a otro padre sin sus cuentas, y un fallo de Google en vivo no tiene salida."
+        },
+        {
+          "id": "c",
+          "label": "Modo demo siempre activo",
+          "estado": "descartada",
+          "razon": "Deja una puerta abierta y contradice que la verdad sale del servidor."
+        }
+      ]
+    },
+    {
+      "id": "D42",
+      "grupo": "deseable",
+      "titulo": "Reranking después de la búsqueda híbrida",
+      "estado": "elegida",
+      "opciones": [
+        {
+          "id": "a",
+          "label": "Sin reranking: el orden de la fusión de rangos (RRF) tal cual",
+          "estado": "descartada",
+          "razon": "Cero costo y cero latencia, y ya acierta 21 de 23 en el primer puesto; pero falla en el primero cuando la pregunta no comparte palabras con el fragmento. Queda como línea base y como salida segura."
+        },
+        {
+          "id": "b",
+          "label": "Cross-encoder local (bge-reranker-v2-m3)",
+          "estado": "descartada",
+          "razon": "Es lo más indicado para reordenar sin depender de un tercero, pero pesa más de 1 GB y hoy no cabe en disco. Queda documentado como siguiente fase, con el mismo contrato Reranker."
+        },
+        {
+          "id": "c",
+          "label": "API externa de reranking (Cohere o Jina)",
+          "estado": "descartada",
+          "razon": "Otro proveedor, otra clave y otro tratamiento de datos para un corpus de 30 fragmentos; no la medí."
+        },
+        {
+          "id": "d",
+          "label": "LLM listwise con DeepSeek: un solo llamado con la pregunta y los 20 candidatos numerados, JSON validado con Zod, temperatura 0, timeout de 8 s y degradación al orden RRF",
+          "estado": "elegida",
+          "razon": "Usa el proveedor que ya está configurado (D15), sube hit@1 de 0,913 a 1,0 y MRR@5 de 0,949 a 1,0 en tres repeticiones sin degradar, cuesta unos USD 0,00025 por búsqueda y suma 1,4 s de mediana. Se apaga con STEP_RERANKING=false."
+        }
+      ]
+    }
+  ]
+}

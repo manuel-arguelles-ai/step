@@ -1,0 +1,66 @@
+{
+  "_meta": {
+    "proposito": "Banco de nombres para generar alumnos y apoderados simulados de STEP (datos 100 % ficticios).",
+    "politica_extranjeros": "Cerca de 5 % de las personas generadas deben usar nombre y/o apellido de la lista 'extranjeros'. El resto sale de las listas peruanas.",
+    "politica_apoderados": "Un apoderado por alumno. 50 % padres (hombres) y 50 % madres (mujeres). Alternar de forma determinista por indice de alumno para que la proporcion sea exacta.",
+    "apellidos": "Dos apellidos (paterno y materno). El apellido paterno del alumno coincide con el del padre o, si el apoderado es la madre, con el apellido paterno del padre ausente (se genera uno) y el materno con el de la madre.",
+    "semilla": "El generador debe ser determinista (semilla fija) para que el demo salga igual cada vez.",
+    "nota": "Lista de uso comun en Peru elaborada por conocimiento general, no extraida de un padron oficial."
+  },
+  "masculinos": [
+    "Luis", "Carlos", "José", "Juan", "Miguel", "Jorge", "Víctor", "Pedro", "César", "Marco",
+    "Diego", "Fernando", "Ricardo", "Jesús", "Manuel", "Alejandro", "Andrés", "Renato", "Gonzalo", "Sebastián",
+    "Mateo", "Santiago", "Thiago", "Luciano", "Adrián", "Bryan", "Kevin", "Jhon", "Anthony", "Piero",
+    "Gianfranco", "Josué", "Eduardo", "Raúl", "Hugo", "Walter", "Percy", "Wilmer", "Elmer", "Edwin",
+    "Rodrigo", "Álvaro", "Daniel", "David", "Javier", "Roberto", "Óscar", "Julio", "Alfredo", "Franco"
+  ],
+  "femeninos": [
+    "María", "Rosa", "Carmen", "Ana", "Luz", "Sofía", "Valeria", "Camila", "Fiorella", "Milagros",
+    "Yesenia", "Lucía", "Gabriela", "Daniela", "Mariana", "Andrea", "Paola", "Karen", "Diana", "Patricia",
+    "Claudia", "Silvia", "Elizabeth", "Flor", "Jéssica", "Brenda", "Ximena", "Valentina", "Isabella", "Mía",
+    "Zoe", "Antonella", "Alexandra", "Stephanie", "Nicole", "Jhoselyn", "Rocío", "Mónica", "Sandra", "Verónica",
+    "Liliana", "Yolanda", "Gladys", "Marleni", "Katherine", "Pamela", "Cecilia", "Lourdes", "Teresa", "Giovanna"
+  ],
+  "apellidos": [
+    "Quispe", "Huamán", "Flores", "Rodríguez", "García", "Mamani", "Sánchez", "Chávez", "Ramírez", "Torres",
+    "Rojas", "Gonzales", "Díaz", "Vásquez", "Castillo", "Ramos", "Mendoza", "Espinoza", "Cruz", "Silva",
+    "Condori", "Vargas", "Reyes", "Gutiérrez", "Paredes", "Cáceres", "Córdova", "Salazar", "Delgado", "Ríos",
+    "Villanueva", "Medina", "Palomino", "Carrasco", "Huamaní", "Ccori", "Zegarra", "Bustamante", "Valdivia", "Cárdenas",
+    "Aguilar", "Montoya", "Pacheco", "Arias", "Soto", "Ortiz", "Figueroa", "León", "Peralta", "Tello",
+    "Lozano", "Tapia", "Navarro", "Cabrera", "Guerrero", "Alarcón", "Benavides", "Sandoval", "Yupanqui", "Ccama"
+  ],
+  "extranjeros": {
+    "masculinos": [
+      { "nombre": "Wei", "origen": "China" },
+      { "nombre": "Kenji", "origen": "Japón" },
+      { "nombre": "Marco", "origen": "Italia" },
+      { "nombre": "Lukas", "origen": "Alemania" },
+      { "nombre": "Ethan", "origen": "EE. UU." },
+      { "nombre": "Jean-Baptiste", "origen": "Haití" },
+      { "nombre": "Mateus", "origen": "Brasil" },
+      { "nombre": "Dmitri", "origen": "Rusia" }
+    ],
+    "femeninos": [
+      { "nombre": "Mei", "origen": "China" },
+      { "nombre": "Yuki", "origen": "Japón" },
+      { "nombre": "Giulia", "origen": "Italia" },
+      { "nombre": "Greta", "origen": "Alemania" },
+      { "nombre": "Emily", "origen": "EE. UU." },
+      { "nombre": "Marie-Claire", "origen": "Haití" },
+      { "nombre": "Beatriz", "origen": "Brasil" },
+      { "nombre": "Anastasia", "origen": "Rusia" }
+    ],
+    "apellidos": [
+      { "apellido": "Wong", "origen": "China" },
+      { "apellido": "Chang", "origen": "China" },
+      { "apellido": "Tanaka", "origen": "Japón" },
+      { "apellido": "Nakamura", "origen": "Japón" },
+      { "apellido": "Rossi", "origen": "Italia" },
+      { "apellido": "Ferrari", "origen": "Italia" },
+      { "apellido": "Müller", "origen": "Alemania" },
+      { "apellido": "Schmidt", "origen": "Alemania" },
+      { "apellido": "Johnson", "origen": "EE. UU." },
+      { "apellido": "Petrov", "origen": "Rusia" }
+    ]
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "3 · Login con Google y puerta de pruebas",
+  "description": "Cómo una identidad (correo de Google o persona simulada) se convierte en un apoderado de STEP, y por qué la puerta de pruebas está cerrada por defecto.",
+  "steps": [
+    {
+      "file": "src/app/entrar/page.tsx",
+      "line": 21,
+      "pattern": "async function conGoogle\\(\\) \\{",
+      "title": "Pantalla de entrada",
+      "description": "Server action que inicia el flujo de Google con Auth.js (D07). Si ya hay sesión, redirige según el rol. No hay modo demo visible: D08 lo descartó y la puerta de pruebas vive en otra ruta.\n\n**Pregunta probable:** ¿por qué Google y no usuario y contraseña propios?",
+      "selection": {
+        "start": {
+          "line": 21,
+          "character": 1
+        },
+        "end": {
+          "line": 24,
+          "character": 4
+        }
+      }
+    },
+    {
+      "file": "src/auth.ts",
+      "line": 6,
+      "pattern": "export const \\{ handlers, auth, signIn, signOut \\} = NextAuth\\(\\(\\) =>",
+      "title": "Auth.js configurado por entorno",
+      "description": "La configuración es una función del entorno (`crearConfigAuth`), así se puede probar qué proveedores existen con cada combinación de variables. Quién es el usuario lo resuelve el servidor contra el LMS y step.\n\n**Pregunta probable:** ¿cómo pruebas la configuración de autenticación sin hacer login real?",
+      "selection": {
+        "start": {
+          "line": 6,
+          "character": 1
+        },
+        "end": {
+          "line": 11,
+          "character": 3
+        }
+      }
+    },
+    {
+      "file": "src/modules/auth/config.ts",
+      "line": 45,
+      "pattern": "async signIn\\(\\{ user, account, profile \\}\\) \\{",
+      "title": "Solo correos verificados",
+      "description": "En el callback de Google exige `email_verified` y resuelve el correo contra el LMS y step. Si no corresponde a un apoderado, la respuesta es «acceso denegado»: no se adivina ni se crea una cuenta al vuelo (D07).\n\n**Pregunta probable:** ¿qué pasa si alguien entra con una cuenta de Google que no está registrada?",
+      "selection": {
+        "start": {
+          "line": 45,
+          "character": 1
+        },
+        "end": {
+          "line": 55,
+          "character": 9
+        }
+      }
+    },
+    {
+      "file": "src/modules/auth/identidad.ts",
+      "line": 42,
+      "pattern": "export async function resolverApoderadoPorEmail\\(",
+      "title": "Correo → apoderado",
+      "description": "El correo tiene que existir en el LMS y en step, y las dos fichas tienen que ser la misma persona (mismo correo y misma referencia del LMS). Si no, no hay sesión.\n\n**Pregunta probable:** ¿por qué no basta con que el correo exista en el LMS?",
+      "selection": {
+        "start": {
+          "line": 42,
+          "character": 1
+        },
+        "end": {
+          "line": 55,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "src/modules/auth/identidad.ts",
+      "line": 19,
+      "pattern": "export function apoderadoIdDesdeLms\\(lmsApoderadoRef: string\\): string \\{",
+      "title": "Id de step derivado con uuid v5",
+      "description": "El rol de la aplicación solo ve la fila de apoderados cuyo id es el del contexto, así que no puede buscar por correo. El id se deriva del id del LMS con uuid v5: el servidor lo calcula y lo fija como contexto. Descarté una función SECURITY DEFINER que buscara por correo porque abría una lectura cruzada (D38).\n\n**Pregunta probable:** ¿por qué no buscar el apoderado por correo directamente en la tabla?",
+      "selection": {
+        "start": {
+          "line": 19,
+          "character": 1
+        },
+        "end": {
+          "line": 26,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "src/modules/auth/identidad.ts",
+      "line": 31,
+      "pattern": "export async function leerApoderadoStep\\(",
+      "title": "Lectura bajo su propia RLS",
+      "description": "La ficha del apoderado se lee con `conContexto`, que fija rol, apoderado y tipo de sesión solo para esa transacción. La consulta no puede devolver la fila de otra persona aunque se equivoque el WHERE.\n\n**Pregunta probable:** ¿qué ganas con la RLS si el código ya filtra por id?",
+      "selection": {
+        "start": {
+          "line": 31,
+          "character": 1
+        },
+        "end": {
+          "line": 36,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "src/modules/auth/config.ts",
+      "line": 56,
+      "pattern": "async jwt\\(\\{ token, user, account \\}\\) \\{",
+      "title": "Token y sesión: sin ids de alumnos",
+      "description": "La sesión lleva solo apoderado, rol y tipo de sesión; jamás ids de alumnos (D32). Además, un token emitido por la puerta de pruebas deja de valer si la puerta se cierra, aunque la cookie siga firmada con la misma clave (D41).\n\n**Pregunta probable:** ¿qué pasa con una cookie de prueba si despliegas a producción con el mismo AUTH_SECRET?",
+      "selection": {
+        "start": {
+          "line": 56,
+          "character": 1
+        },
+        "end": {
+          "line": 72,
+          "character": 9
+        }
+      }
+    },
+    {
+      "file": "src/auth.ts",
+      "line": 14,
+      "pattern": "export async function sesionStep\\(\\): Promise<SesionStep \\| null> \\{",
+      "title": "Toda página parte de la sesión",
+      "description": "`sesionStep` es el punto único: páginas y rutas obtienen la identidad desde aquí, nunca desde un parámetro del navegador.\n\n**Pregunta probable:** ¿dónde se decide qué alumno puede ver un apoderado?",
+      "selection": {
+        "start": {
+          "line": 14,
+          "character": 1
+        },
+        "end": {
+          "line": 17,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "src/modules/auth/puerta.ts",
+      "line": 11,
+      "pattern": "export function puertaHabilitada\\(env: Env\\): boolean \\{",
+      "title": "La puerta existe solo si la enciendes",
+      "description": "Solo con `STEP_TEST_AUTH=1` exacto y fuera de producción. El valor por defecto es «no existe»: encenderla es un acto explícito en la máquina local (D41, D08).\n\n**Pregunta probable:** ¿por qué tener una puerta de pruebas si descartaste el modo demo?",
+      "selection": {
+        "start": {
+          "line": 11,
+          "character": 1
+        },
+        "end": {
+          "line": 13,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "src/modules/auth/config.ts",
+      "line": 21,
+      "pattern": "if \\(puertaHabilitada\\(env\\)\\) \\{",
+      "title": "Sin variable, el proveedor ni se registra",
+      "description": "No basta con esconder el botón: con la puerta cerrada el proveedor `Credentials` no existe. Con la puerta abierta, `authorize` vuelve a evaluar la petición, así quien llame directo al callback pasa por la misma comprobación (D41).\n\n**Pregunta probable:** ¿qué pasa si alguien hace POST directo a /api/auth/callback/prueba?",
+      "selection": {
+        "start": {
+          "line": 21,
+          "character": 1
+        },
+        "end": {
+          "line": 34,
+          "character": 4
+        }
+      }
+    },
+    {
+      "file": "src/modules/auth/puerta.ts",
+      "line": 26,
+      "pattern": "export function evaluarPuerta\\(env: Env, h: Headers\\): EstadoPuerta \\{",
+      "title": "Solo loopback",
+      "description": "Ninguna cabecera prueba que la petición venga de esta máquina: `X-Forwarded-For` lo fabrica cualquiera. La barrera real es que Next escuche solo en 127.0.0.1 (`next dev -H 127.0.0.1` en package.json); esta función es una segunda barrera que exige host loopback y rechaza cualquier IP declarada que no lo sea.\n\n**Pregunta probable:** ¿por qué no confías en X-Forwarded-For para saber si la petición es local?",
+      "selection": {
+        "start": {
+          "line": 26,
+          "character": 1
+        },
+        "end": {
+          "line": 33,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "src/app/entrar/prueba/page.tsx",
+      "line": 12,
+      "pattern": "const estado = evaluarPuerta\\(process\\.env, await headers\\(\\)\\);",
+      "title": "Cerrada = 404",
+      "description": "Con la puerta cerrada la página no existe (404, igual que `/api/prueba`). Desde otra máquina se explica y no se ofrece nada.\n\n**Pregunta probable:** ¿por qué 404 y no 403 cuando la puerta está apagada?",
+      "selection": {
+        "start": {
+          "line": 12,
+          "character": 1
+        },
+        "end": {
+          "line": 13,
+          "character": 40
+        }
+      }
+    },
+    {
+      "file": "src/modules/auth/identidad.ts",
+      "line": 58,
+      "pattern": "export async function resolverPersonaPrueba\\(",
+      "title": "Persona simulada → apoderado",
+      "description": "Las personas de la puerta son referencias del LMS simulado, sin correos. La sesión queda marcada como `prueba`, y esa marca viaja hasta `decision_log`, donde un trigger impide firmar como `google` (D41, D28).\n\n**Pregunta probable:** ¿cómo distingues en el registro una sesión de prueba de una real?",
+      "selection": {
+        "start": {
+          "line": 58,
+          "character": 1
+        },
+        "end": {
+          "line": 66,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "tests/unit/puerta-y-sesion.test.ts",
+      "line": 29,
+      "pattern": "it\\('sin STEP_TEST_AUTH el proveedor no se registra y la ruta responde 404'",
+      "title": "La prueba que la mantiene cerrada",
+      "description": "Hay pruebas que fijan el contrato de D41: sin variable no hay proveedor y la ruta da 404; con producción queda cerrada; X-Forwarded-For no abre la puerta desde la red; el JWT de prueba no vale con la puerta cerrada.\n\n**Pregunta probable:** ¿cómo te aseguras de que nadie deje la puerta abierta por accidente?"
+    }
+  ]
+}

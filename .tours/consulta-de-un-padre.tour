@@ -1,0 +1,245 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "1 · Consulta de un padre en el chat",
+  "description": "Lo que pasa desde que el apoderado escribe «¿cómo va la asistencia?» hasta que ve la respuesta: sesión, enrutador, bucle del agente, herramienta, LMS, cifras verificadas y rastro.",
+  "steps": [
+    {
+      "file": "src/components/chat.tsx",
+      "line": 66,
+      "pattern": "export function Chat\\(\\{ hijos, preguntaInicial \\}",
+      "title": "El chat del apoderado",
+      "description": "Componente de cliente con `useChat` del AI SDK. Lo único que viaja al servidor es el texto del padre: los hijos llegan aquí como nombres de pila para las sugerencias y los identificadores se quedan en el servidor (D32).\n\n**Pregunta probable:** ¿por qué no mandas el id del alumno desde el navegador si así te ahorras una consulta?",
+      "selection": {
+        "start": {
+          "line": 64,
+          "character": 1
+        },
+        "end": {
+          "line": 70,
+          "character": 1
+        }
+      }
+    },
+    {
+      "file": "src/app/api/chat/route.ts",
+      "line": 4,
+      "pattern": "// D32: el chat arma el contexto desde la sesión",
+      "title": "La ruta de API es un pasamanos",
+      "description": "La ruta de Next.js no tiene lógica: delega en una fábrica (`crearRutasPortal`) que recibe la sesión y los servicios inyectados. Así toda la ruta se prueba con Vitest sin levantar Next (D09, D10).\n\n**Pregunta probable:** ¿cómo pruebas una ruta de App Router sin un servidor corriendo?",
+      "selection": {
+        "start": {
+          "line": 4,
+          "character": 1
+        },
+        "end": {
+          "line": 5,
+          "character": 63
+        }
+      }
+    },
+    {
+      "file": "src/modules/portal/rutas.ts",
+      "line": 96,
+      "pattern": "chat: manejar\\('apoderado', async \\(s, req\\) => \\{",
+      "title": "Sesión, CSRF y límite de turnos",
+      "description": "`manejar` valida la sesión en el servidor, exige rol apoderado y, en peticiones que no son GET, comprueba que el origen sea el mismo sitio y que el cuerpo sea JSON. Antes de llamar al modelo aplica un límite de 20 turnos por minuto por apoderado, porque cada turno es una llamada de pago. `historialAModelo` descarta los turnos «assistant» que manda el navegador: un cliente podía forjarlos.\n\n**Pregunta probable:** ¿qué pasa si alguien manda un historial con respuestas inventadas del asistente?",
+      "selection": {
+        "start": {
+          "line": 96,
+          "character": 1
+        },
+        "end": {
+          "line": 104,
+          "character": 8
+        }
+      }
+    },
+    {
+      "file": "src/modules/portal/contexto.ts",
+      "line": 15,
+      "pattern": "export async function hijosDeSesion\\(",
+      "title": "El servidor resuelve a los hijos",
+      "description": "Los hijos de la sesión son la intersección de lo que dice el LMS y lo que `step` tiene vinculado bajo RLS; si una de las dos fuentes no reconoce al alumno, no entra (D32, D38). Más abajo, `contextoDesdeSesion` genera un `traceId` nuevo por turno que enlaza `decision_log`, la traza de MLflow y la referencia que ve el padre (D28).\n\n**Pregunta probable:** ¿por qué cruzar dos fuentes en vez de confiar en el LMS, que es el dueño del dato?",
+      "selection": {
+        "start": {
+          "line": 15,
+          "character": 1
+        },
+        "end": {
+          "line": 26,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "src/modules/portal/chat.ts",
+      "line": 99,
+      "pattern": "const r = await ejecutarAgente\\(\\{",
+      "title": "El turno del agente como stream de la interfaz",
+      "description": "`responderChat` envuelve `ejecutarAgente` en un UI message stream: en vivo llegan los pasos por herramienta (vía `registroConProgreso`) y el texto llega completo al cerrar el bucle. En el portal la justificación solo se propone (D31) y con el modelo simulado no se consulta a Jev, para que el e2e sea determinista. Descarté un `streamText` aparte porque duplicaba el bucle y dejaba fuera al enrutador y las trazas (D17).\n\n**Pregunta probable:** ¿por qué no haces streaming token a token del texto?",
+      "selection": {
+        "start": {
+          "line": 99,
+          "character": 1
+        },
+        "end": {
+          "line": 119,
+          "character": 10
+        }
+      }
+    },
+    {
+      "file": "src/modules/intent-router/enrutador.ts",
+      "line": 38,
+      "pattern": "export function crearEnrutador\\(op: OpcionesEnrutador\\): Enrutador \\{",
+      "title": "Jev: clasificar antes del modelo",
+      "description": "Antes del modelo, el bucle (`bucle.ts`) le pasa a Jev la pregunta ya redactada, sin correo ni nombres (D36). Jev elige una intención; si la probabilidad llega al umbral de 0,8 (D27) el agente recibe esa pista y solo ve las herramientas de esa intención; si no llega, o Jev falla o tarda más de 3 s, decide el LLM con todas (D26). El tiempo se corta con una carrera propia, no solo con el cliente.\n\n**Pregunta probable:** si al final el LLM puede decidir igual, ¿qué ganas con un clasificador delante?",
+      "selection": {
+        "start": {
+          "line": 38,
+          "character": 1
+        },
+        "end": {
+          "line": 61,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "src/modules/agent/bucle.ts",
+      "line": 158,
+      "pattern": "const base = \\{",
+      "title": "El bucle del agente y su prompt",
+      "description": "El bucle lo hace el AI SDK (`generateText` con herramientas y `stopWhen` de 8 pasos); las reglas de seguridad viven en código propio (D17). El prompt de sistema (`prompt/sistema.ts`) está versionado y su versión va a cada fila de `decision_log`; inyecta la lista de hijos que resolvió el servidor, solo nombres. `maxRetries: 0` porque el respaldo de proveedor ya lo hace el modelo envuelto (D16).\n\n**Pregunta probable:** ¿cómo reconstruyes qué prompt produjo una respuesta de hace una semana?",
+      "selection": {
+        "start": {
+          "line": 153,
+          "character": 1
+        },
+        "end": {
+          "line": 162,
+          "character": 35
+        }
+      }
+    },
+    {
+      "file": "src/modules/agent/herramientas.ts",
+      "line": 97,
+      "pattern": "consultar_asistencia: tool\\(\\{",
+      "title": "La herramienta consultar_asistencia",
+      "description": "Esquema `z.strictObject`: el modelo solo puede dar un nombre o alias del hijo y un rango de fechas, nunca un id ni una cifra (D16). `conHijos` resuelve el nombre contra los hijos de la sesión; si es ambiguo devuelve una aclaración y si es ajeno, «no encontrado», sin tocar el LMS (D32). Cada llamada queda registrada con su latencia.\n\n**Pregunta probable:** ¿qué hace el sistema si el padre pregunta por un alumno que no es su hijo?",
+      "selection": {
+        "start": {
+          "line": 97,
+          "character": 1
+        },
+        "end": {
+          "line": 109,
+          "character": 8
+        }
+      }
+    },
+    {
+      "file": "src/modules/lms/index.ts",
+      "line": 79,
+      "pattern": "async function llamar<T>\\(",
+      "title": "El conector del LMS",
+      "description": "Es el único lugar de `step` que conoce la URL, la clave de servicio y el esquema del LMS (D01, D25). Las cabeceras de identidad salen de argumentos que pone el servidor, nunca del modelo; hay un tope de 8 s por llamada y la respuesta se valida con Zod: si viene fuera de contrato, falla antes de llegar al agente (D16).\n\n**Pregunta probable:** si mañana conectas el LMS real de la institución, ¿qué archivos cambias?",
+      "selection": {
+        "start": {
+          "line": 69,
+          "character": 1
+        },
+        "end": {
+          "line": 105,
+          "character": 4
+        }
+      }
+    },
+    {
+      "file": "services/lms-mock/src/academic.controller.ts",
+      "line": 17,
+      "pattern": "@Get\\('attendance'\\)",
+      "title": "El LMS simulado responde",
+      "description": "Controlador NestJS (D03) sobre Prisma y SQLite (D06). `access.student` comprueba que el alumno sea hijo del apoderado de la cabecera: es defensa en profundidad, porque quién ve a quién ya lo decidió el portal. El rango se valida con Zod antes de consultar.\n\n**Pregunta probable:** ¿por qué el LMS simulado tiene su propia base y no comparte Postgres con el portal?",
+      "selection": {
+        "start": {
+          "line": 17,
+          "character": 1
+        },
+        "end": {
+          "line": 27,
+          "character": 4
+        }
+      }
+    },
+    {
+      "file": "src/modules/agent/calculos.ts",
+      "line": 8,
+      "pattern": "export function resumirAsistencia\\(",
+      "title": "Cálculo determinista",
+      "description": "El modelo explica, no calcula: todo porcentaje y conteo que ve el padre sale de funciones como esta, con la misma regla que publica el contrato del LMS (la tardanza cuenta como asistencia; la falta justificada sigue siendo inasistencia). `clasificarFaltas`, más abajo, es la única definición de «sin justificar» y «en revisión», compartida con la tarjeta del inicio.\n\n**Pregunta probable:** ¿por qué no dejas que el modelo calcule el porcentaje si tiene los registros?",
+      "selection": {
+        "start": {
+          "line": 8,
+          "character": 1
+        },
+        "end": {
+          "line": 24,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "src/modules/agent/bucle.ts",
+      "line": 244,
+      "pattern": "const cifras = verificarCifras\\(",
+      "title": "Verificación de cifras",
+      "description": "Al cerrar el bucle, `verificarCifras` (en `calculos.ts`) revisa el texto final: cada porcentaje, decimal y conteo asociado («7 faltas», «promedio 14») debe estar entre las cifras que devolvieron las herramientas. Si alguno no está, se registra el evento `cifras_no_respaldadas` y la interfaz muestra un aviso (D17). Limitación conocida: comprueba pertenencia al conjunto, no a qué dato se refiere.\n\n**Pregunta probable:** ¿cómo detectas que el modelo inventó un número?",
+      "selection": {
+        "start": {
+          "line": 239,
+          "character": 1
+        },
+        "end": {
+          "line": 242,
+          "character": 6
+        }
+      }
+    },
+    {
+      "file": "src/modules/trace/decision-log.ts",
+      "line": 110,
+      "pattern": "export function registroDecisionesPg\\(pool: Pool, op: OpcionesRegistroPg = \\{\\}\\): RegistroDecisiones \\{",
+      "title": "decision_log y la traza en MLflow",
+      "description": "Cada evento del turno (ruteo, llamada al modelo, herramienta, escritura) es una inserción en `decision_log` con el rol de la aplicación, que solo puede insertar (D28, D38). Si la inserción falla, el error sube: una decisión sin rastro no se sirve. En paralelo, `trazador.ts` exporta spans OpenTelemetry a MLflow cuyo trace id es el mismo `trace_id` (D29), con los textos libres redactados antes de salir (D36).\n\n**Pregunta probable:** dada una queja de un padre, ¿cómo reconstruyes qué decidió el agente y por qué?",
+      "selection": {
+        "start": {
+          "line": 92,
+          "character": 1
+        },
+        "end": {
+          "line": 106,
+          "character": 2
+        }
+      }
+    },
+    {
+      "file": "src/components/chat.tsx",
+      "line": 154,
+      "pattern": "\\{meta && meta\\.cifrasOk === false && \\(",
+      "title": "La respuesta en pantalla",
+      "description": "La interfaz pinta el texto con `TextoRespuesta`, que arma nodos de React y nunca inyecta HTML del modelo. Las tarjetas, citas y aclaraciones salen de los resultados de las herramientas, no del texto. Si las cifras no cuadran se muestra un aviso, y la referencia corta del `traceId` permite ubicar el turno en el registro.\n\n**Pregunta probable:** ¿por qué las fuentes y las tarjetas no se extraen del texto que escribió el modelo?",
+      "selection": {
+        "start": {
+          "line": 148,
+          "character": 1
+        },
+        "end": {
+          "line": 152,
+          "character": 25
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "version": "2026-11-27.7",
+  "nota": "Versión activa del system prompt del agente de padres. STEP_PROMPT_VERSION la reemplaza sin tocar este archivo (rollback)."
+}

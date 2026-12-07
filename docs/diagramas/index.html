@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagramas de STEP</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--tinta:#1d2330;--suave:#5b6474;--borde:#dde1e8;--acento:#2b4fd8;--acento-bg:#e8edfd}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11141a;--panel:#191d25;--tinta:#e7eaf0;--suave:#9aa3b2;--borde:#2c323d;--acento:#7d9bff;--acento-bg:#1f2a4d}}
+:root[data-theme="dark"]{--bg:#11141a;--panel:#191d25;--tinta:#e7eaf0;--suave:#9aa3b2;--borde:#2c323d;--acento:#7d9bff;--acento-bg:#1f2a4d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tinta);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--borde)}
+h1{font-size:16px;margin:0;white-space:nowrap}
+.toggle{display:inline-flex;border:1px solid var(--borde);border-radius:999px;padding:3px;background:var(--bg)}
+.toggle button{border:0;background:none;color:var(--suave);padding:6px 14px;border-radius:999px;cursor:pointer;font:inherit;font-weight:600}
+.toggle button[aria-pressed="true"]{background:var(--acento);color:#fff}
+nav#lista{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--borde)}
+nav#lista button{border:1px solid var(--borde);background:var(--panel);color:var(--tinta);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit}
+nav#lista button[aria-current="true"]{background:var(--acento-bg);border-color:var(--acento);color:var(--acento);font-weight:600}
+.desc{flex:1 1 260px;color:var(--suave);font-size:12.5px;min-width:0}
+.atajos{color:var(--suave);font-size:12px;white-space:nowrap}
+main{flex:1;min-height:0}
+iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>Diagramas de STEP</h1>
+  <div class="toggle" role="group" aria-label="Tipo de diagrama">
+    <button data-sec="flujos" aria-pressed="true">Flujogramas</button>
+    <button data-sec="secuencias" aria-pressed="false">Diagramas de secuencia</button>
+  </div>
+  <span class="desc" id="desc"></span>
+  <span class="atajos">← → cambia de diagrama · T cambia de sección</span>
+</header>
+<nav id="lista" aria-label="Diagramas de la sección"></nav>
+<main><iframe id="marco" title="Diagrama"></iframe></main>
+<script>
+const SECCIONES = {
+  flujos: [
+    { f: 'despliegue.architecture.html', t: 'Componentes y dónde viven', d: 'Cada componente de la solución agéntica en su lugar: contenedores de Compose, Ollama en el host, proveedores externos y el VPS opcional.' },
+    { f: 'agentica.architecture.html', t: 'Solución agéntica: agente e ingesta', d: 'Dos soluciones en paralelo: el agente que responde y la ingesta que lo alimenta, unidas por Postgres + pgvector y bge-m3.' },
+    { f: 'panorama.architecture.html', t: 'Panorama: los tres servicios', d: 'step, lms-mock e ingesta con Postgres + pgvector, MLflow y proveedores; fronteras de confianza.' },
+    { f: 'lms.dataflow.html', t: 'LMS simulado', d: 'Semilla → SQLite con Prisma → API /v1 con guardas (403 si el alumno no es tuyo) → conector con Zod.' },
+    { f: 'ingesta.dataflow.html', t: 'Ingesta de políticas', d: 'SHA-256 → PyMuPDF u OCR → fragmentos → bge-m3 → vigencias → búsqueda híbrida y reranking (D42).' },
+    { f: 'chat.workflow.html', t: 'Chat: un turno completo', d: 'Sesión → hijos del servidor → Jev o abstención → agente → cola y modelos → herramientas → verificaciones → decision_log y MLflow.' },
+  ],
+  secuencias: [
+    { f: 'chat-consulta.sequence.html', t: 'Consulta (asistencia y promedio)', d: 'Incluye la variante de dos hijos: «¿De cuál hijo?».' },
+    { f: 'chat-justificacion.sequence.html', t: 'Justificar una falta', d: 'El agente propone, el padre confirma, secretaría decide (D31).' },
+    { f: 'chat-politica.sequence.html', t: 'Pregunta de política', d: 'Búsqueda híbrida → reranking → cita vigente o abstención y derivación.' },
+  ],
+};
+const leer = (k, v) => { try { return localStorage.getItem(k) ?? v; } catch { return v; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+let sec = leer('dg-sec', 'flujos'); if (!SECCIONES[sec]) sec = 'flujos';
+const idx = { flujos: +leer('dg-i-flujos', 0) || 0, secuencias: +leer('dg-i-secuencias', 0) || 0 };
+function pintar() {
+  document.querySelectorAll('.toggle button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sec === sec)));
+  const lista = SECCIONES[sec], i = Math.min(idx[sec], lista.length - 1);
+  const nav = document.getElementById('lista'); nav.innerHTML = '';
+  lista.forEach((x, n) => {
+    const b = document.createElement('button'); b.textContent = x.t; b.setAttribute('aria-current', String(n === i));
+    b.onclick = () => { idx[sec] = n; pintar(); }; nav.appendChild(b);
+  });
+  const marco = document.getElementById('marco');
+  if (marco.getAttribute('src') !== lista[i].f) marco.setAttribute('src', lista[i].f);
+  document.getElementById('desc').textContent = lista[i].d;
+  guardar('dg-sec', sec); guardar('dg-i-' + sec, i);
+}
+document.querySelectorAll('.toggle button').forEach((b) => b.onclick = () => { sec = b.dataset.sec; pintar(); });
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input,textarea')) return;
+  const n = SECCIONES[sec].length;
+  if (e.key === 'ArrowRight') { idx[sec] = (idx[sec] + 1) % n; pintar(); }
+  else if (e.key === 'ArrowLeft') { idx[sec] = (idx[sec] - 1 + n) % n; pintar(); }
+  else if (e.key.toLowerCase() === 't') { sec = sec === 'flujos' ? 'secuencias' : 'flujos'; pintar(); }
+});
+pintar();
+</script>
+</body>
+</html>

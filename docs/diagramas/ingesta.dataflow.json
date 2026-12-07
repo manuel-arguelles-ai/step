@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Ingesta de políticas: del PDF a la cita",
+    "subtitle": "services/ingesta carga documentos con vigencia; step los busca y los reordena.",
+    "output": "ingesta.dataflow.html",
+    "viewBox": [
+      1080,
+      640
+    ],
+    "animation": "none",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "all",
+      "entries": {
+        "default": {
+          "label": "flujo de datos"
+        },
+        "emphasis": {
+          "label": "camino principal"
+        },
+        "security": {
+          "label": "control de acceso"
+        },
+        "dashed": {
+          "label": "opcional o asíncrono"
+        },
+        "database": {
+          "label": "almacén"
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "label": "Entrada"
+    },
+    {
+      "label": "Idempotencia y texto"
+    },
+    {
+      "label": "Fragmentos y vectores"
+    },
+    {
+      "label": "Postgres"
+    },
+    {
+      "label": "Consumo en step"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "pdf",
+      "type": "external",
+      "label": "PDF de política",
+      "sublabel": "nativo / escaneado",
+      "stage": 0,
+      "row": 0,
+      "tag": "corpus/"
+    },
+    {
+      "id": "meta",
+      "type": "external",
+      "label": "archivo.meta.json",
+      "sublabel": "versión y vigencia",
+      "stage": 0,
+      "row": 3,
+      "tag": "obligatorio"
+    },
+    {
+      "id": "sha",
+      "type": "security",
+      "label": "SHA-256",
+      "sublabel": "¿ya existe?",
+      "stage": 1,
+      "row": 0,
+      "tag": "idempotente"
+    },
+    {
+      "id": "pymupdf",
+      "type": "backend",
+      "label": "PyMuPDF",
+      "sublabel": "texto por bloques",
+      "stage": 1,
+      "row": 1,
+      "tag": "PDF nativo"
+    },
+    {
+      "id": "ocr",
+      "type": "backend",
+      "label": "Tesseract OCR",
+      "sublabel": "idioma spa",
+      "stage": 1,
+      "row": 2,
+      "tag": "< 25 caracteres"
+    },
+    {
+      "id": "frag",
+      "type": "backend",
+      "label": "Fragmentación",
+      "sublabel": "900 car. + solape",
+      "stage": 2,
+      "row": 1,
+      "tag": "por secciones"
+    },
+    {
+      "id": "bge",
+      "type": "cloud",
+      "label": "Ollama · bge-m3",
+      "sublabel": "POST /api/embed",
+      "stage": 2,
+      "row": 2,
+      "tag": "1024-d · L2"
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "Tablas del RAG",
+      "sublabel": "docs + fragmentos",
+      "stage": 3,
+      "row": 1,
+      "tag": "rol step_ingesta"
+    },
+    {
+      "id": "vig",
+      "type": "backend",
+      "label": "Vigencias",
+      "sublabel": "v1 cierra, v2 rige",
+      "stage": 3,
+      "row": 3,
+      "tag": "misma transacción"
+    },
+    {
+      "id": "busq",
+      "type": "database",
+      "label": "buscar_hibrido",
+      "sublabel": "vector + texto",
+      "stage": 4,
+      "row": 1,
+      "tag": "solo vigentes"
+    },
+    {
+      "id": "rerank",
+      "type": "backend",
+      "label": "Reranker LLM",
+      "sublabel": "listwise · D42",
+      "stage": 4,
+      "row": 3,
+      "tag": "buscar_politicas"
+    }
+  ],
+  "flows": [
+    {
+      "from": "pdf",
+      "to": "sha",
+      "label": "hash",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "sha",
+      "to": "pymupdf",
+      "label": "si es nuevo",
+      "variant": "emphasis",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "pymupdf",
+      "to": "ocr",
+      "label": "página casi vacía",
+      "classification": "imagen",
+      "variant": "dashed",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "pymupdf",
+      "to": "frag",
+      "label": "bloques",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "ocr",
+      "to": "frag",
+      "label": "bloques OCR",
+      "classification": "texto",
+      "variant": "default",
+      "route": "auto"
+    },
+    {
+      "from": "frag",
+      "to": "bge",
+      "label": "fragmentos",
+      "variant": "emphasis",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "bge",
+      "to": "pg",
+      "label": "vectores",
+      "classification": "1024 dimensiones",
+      "variant": "emphasis",
+      "route": "auto"
+    },
+    {
+      "from": "meta",
+      "to": "vig",
+      "label": "vigencia",
+      "classification": "vigente_desde",
+      "variant": "dashed",
+      "route": "straight"
+    },
+    {
+      "from": "vig",
+      "to": "pg",
+      "label": "cierra la anterior",
+      "classification": "vigente_hasta",
+      "variant": "security",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "pg",
+      "to": "busq",
+      "label": "fragmentos vigentes",
+      "classification": "lectura (step_app)",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "busq",
+      "to": "rerank",
+      "label": "candidatos",
+      "classification": "N = 20",
+      "variant": "emphasis",
+      "route": "vertical-channel"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Pasos reales",
+      "items": [
+        "SHA-256 del archivo: si ya está en documentos no se reprocesa",
+        "Página con menos de 25 caracteres: se trata como imagen y pasa por OCR",
+        "Fragmentos de hasta 900 caracteres con solapamiento de 150, repitiendo el título de la sección"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Versiones",
+      "items": [
+        "Una versión nueva del mismo título cierra la anterior el día antes de su inicio",
+        "La versión vieja nunca se borra",
+        "Dos versiones con la misma vigente_desde se rechazan"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Escritura",
+      "items": [
+        "Una sola transacción con el rol step_ingesta: inserta y actualiza, sin borrar",
+        "Los embeddings se calculan antes de abrirla: si Ollama falla, no queda nada a medias"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Búsqueda y reranking",
+      "items": [
+        "buscar_hibrido filtra vigencia antes de buscar y fusiona vector y texto completo",
+        "El reranker reordena los candidatos; si falla, queda el orden RRF"
+      ]
+    }
+  ]
+}
