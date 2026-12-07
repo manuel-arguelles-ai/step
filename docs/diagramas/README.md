@@ -61,3 +61,14 @@ cola y modelos (DeepSeek, Groq de respaldo) → herramientas → verificaciones 
 [Abrir interactivo](chat-politica.sequence.html)
 
 ![Secuencia de política](png/chat-politica.sequence.png)
+
+## Versión draw.io
+Dos vistas editables en [`drawio/step.drawio`](drawio/step.drawio), generadas desde [`drawio/spec.json`](drawio/spec.json) con una skill de diagramas de arquitectura
+que pasa un lint antes de escribir (flechas que no cruzan cajas, un número por paso, transversales declaradas). Los hechos salen del código y de
+`compose.yaml`; todo son cajas rotuladas porque ningún componente es un servicio de nube con ícono oficial.
+
+### Turno del chat
+![Turno del chat](drawio/turno-del-chat.png)
+
+### Componentes y dónde viven
+![Componentes y dónde viven](drawio/componentes-y-despliegue.png)

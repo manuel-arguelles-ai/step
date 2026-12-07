@@ -1,0 +1,671 @@
+{
+ "ficha": {
+  "titulo": "STEP · Portal de padres con agente",
+  "pregunta": "¿Qué pasa cuando un padre escribe en el chat y dónde vive cada pieza?",
+  "audiencia": "quien revisa el repositorio",
+  "alcance": "demo local con datos 100 % simulados; sin despliegue público",
+  "version": "v1",
+  "fecha": "6-dic-2026",
+  "iconos": "ninguno",
+  "sustituciones": "todo son cajas rotuladas: ningún componente es un servicio de nube con ícono oficial",
+  "fuente": "src/app/api/chat, src/modules/{agent,router,trace,lms}, services/{lms-mock,ingesta,mcp}, compose.yaml, scripts/dev.sh y docs/diagramas/*.json",
+  "modo": "existente"
+ },
+ "pages": [
+  {
+   "nombre": "1 · Turno del chat",
+   "vista": "flujo de un turno",
+   "ancho": 1700,
+   "alto": 780,
+   "pregunta": "¿Qué hace el servidor entre la pregunta del padre y la respuesta, y qué queda registrado?",
+   "groups": [
+    {
+     "id": "gnav",
+     "dim": "personas",
+     "label": "Navegador",
+     "x": 20,
+     "y": 110,
+     "w": 190,
+     "h": 170
+    },
+    {
+     "id": "gpor",
+     "dim": "funcional",
+     "label": "Portal step (Next.js)",
+     "x": 240,
+     "y": 110,
+     "w": 570,
+     "h": 190
+    },
+    {
+     "id": "gage",
+     "dim": "funcional",
+     "label": "Agente",
+     "x": 850,
+     "y": 110,
+     "w": 380,
+     "h": 380
+    },
+    {
+     "id": "gpro",
+     "dim": "externo",
+     "label": "Modelos",
+     "x": 1270,
+     "y": 110,
+     "w": 190,
+     "h": 170
+    },
+    {
+     "id": "gras",
+     "dim": "funcional",
+     "label": "Rastro",
+     "x": 620,
+     "y": 340,
+     "w": 190,
+     "h": 170,
+     "rotulo": "abajo-derecha"
+    },
+    {
+     "id": "gdat",
+     "dim": "funcional",
+     "label": "Herramientas y datos",
+     "x": 1270,
+     "y": 340,
+     "w": 400,
+     "h": 330
+    }
+   ],
+   "nodes": [
+    {
+     "id": "padre",
+     "name": "Padre o madre",
+     "func": "useChat, solo texto",
+     "x": 40,
+     "y": 170,
+     "parent": "gnav"
+    },
+    {
+     "id": "ruta",
+     "name": "Ruta del chat",
+     "func": "sesión, CSRF, rol y Zod",
+     "x": 260,
+     "y": 170,
+     "parent": "gpor"
+    },
+    {
+     "id": "limite",
+     "name": "Límite de tasa",
+     "func": "20 por minuto",
+     "x": 450,
+     "y": 170,
+     "parent": "gpor"
+    },
+    {
+     "id": "contexto",
+     "name": "Contexto",
+     "func": "hijos de la sesión y trace_id",
+     "x": 640,
+     "y": 170,
+     "parent": "gpor"
+    },
+    {
+     "id": "jev",
+     "name": "Jev",
+     "func": "intención, umbral 0,8",
+     "x": 870,
+     "y": 170,
+     "parent": "gage"
+    },
+    {
+     "id": "bucle",
+     "name": "Bucle del agente",
+     "func": "AI SDK y prompt versionado",
+     "x": 1060,
+     "y": 170,
+     "parent": "gage"
+    },
+    {
+     "id": "verif",
+     "name": "Verificaciones",
+     "func": "cifras, derivación y fechas",
+     "x": 1060,
+     "y": 360,
+     "parent": "gage"
+    },
+    {
+     "id": "cola",
+     "name": "DeepSeek y Groq",
+     "func": "cola con reintento",
+     "x": 1290,
+     "y": 170,
+     "parent": "gpro"
+    },
+    {
+     "id": "rastro",
+     "name": "Rastro",
+     "func": "decision_log y traza MLflow",
+     "x": 640,
+     "y": 380,
+     "parent": "gras"
+    },
+    {
+     "id": "herr",
+     "name": "Herramientas",
+     "func": "leen o proponen; no escriben",
+     "x": 1290,
+     "y": 380,
+     "parent": "gdat"
+    },
+    {
+     "id": "pol",
+     "name": "Políticas",
+     "func": "búsqueda híbrida y reranking",
+     "x": 1480,
+     "y": 380,
+     "parent": "gdat"
+    },
+    {
+     "id": "lms",
+     "name": "LMS simulado",
+     "func": "asistencia y notas, por HTTP",
+     "x": 1290,
+     "y": 540,
+     "parent": "gdat"
+    }
+   ],
+   "edges": [
+    {
+     "from": "padre",
+     "to": "ruta",
+     "tipo": "datos",
+     "label": "POST"
+    },
+    {
+     "from": "ruta",
+     "to": "limite",
+     "tipo": "datos"
+    },
+    {
+     "from": "limite",
+     "to": "contexto",
+     "tipo": "datos"
+    },
+    {
+     "from": "contexto",
+     "to": "jev",
+     "tipo": "datos"
+    },
+    {
+     "from": "jev",
+     "to": "bucle",
+     "tipo": "datos"
+    },
+    {
+     "from": "bucle",
+     "to": "cola",
+     "tipo": "datos",
+     "label": "LLM"
+    },
+    {
+     "from": "bucle",
+     "to": "herr",
+     "tipo": "control",
+     "label": "llama",
+     "exit": [
+      1,
+      0.85
+     ],
+     "entry": [
+      0,
+      0.5
+     ],
+     "points": [
+      [
+       1240,
+       252
+      ],
+      [
+       1240,
+       428
+      ]
+     ]
+    },
+    {
+     "from": "herr",
+     "to": "pol",
+     "tipo": "datos"
+    },
+    {
+     "from": "herr",
+     "to": "lms",
+     "tipo": "datos",
+     "exit": [
+      0.5,
+      1
+     ],
+     "entry": [
+      0.5,
+      0
+     ]
+    },
+    {
+     "from": "bucle",
+     "to": "verif",
+     "tipo": "datos",
+     "exit": [
+      0.5,
+      1
+     ],
+     "entry": [
+      0.5,
+      0
+     ]
+    },
+    {
+     "from": "verif",
+     "to": "padre",
+     "tipo": "datos",
+     "label": "respuesta en streaming",
+     "exit": [
+      0.5,
+      1
+     ],
+     "entry": [
+      0.5,
+      1
+     ],
+     "points": [
+      [
+       1135,
+       530
+      ],
+      [
+       115,
+       530
+      ],
+      [
+       115,
+       300
+      ]
+     ]
+    },
+    {
+     "from": "jev",
+     "to": "rastro",
+     "tipo": "telemetria",
+     "label": "registra",
+     "exit": [
+      0.2,
+      1
+     ],
+     "entry": [
+      0.5,
+      0
+     ],
+     "points": [
+      [
+       900,
+       318
+      ],
+      [
+       715,
+       318
+      ]
+     ]
+    }
+   ],
+   "badges": [
+    "padre",
+    "ruta",
+    "limite",
+    "contexto",
+    "jev",
+    "bucle",
+    "herr",
+    "verif",
+    "rastro"
+   ],
+   "pasos": [
+    "El padre escribe en el chat y el navegador envía solo texto por POST.",
+    "La ruta valida la sesión, el token CSRF, el rol y el cuerpo con Zod.",
+    "El límite de tasa corta a 20 peticiones por minuto con un 429.",
+    "El servidor arma el contexto desde la sesión: qué hijos tiene el padre y un trace_id. El navegador no decide eso.",
+    "Jev clasifica la intención; si está fuera de alcance, la abstención responde sin llamar a ningún modelo.",
+    "El bucle del agente usa DeepSeek, con Groq de respaldo, y solo las herramientas que Jev permite.",
+    "Las herramientas leen del LMS y de las políticas, o proponen una solicitud; ninguna escribe desde el chat.",
+    "Antes de responder se verifican cifras, derivación y fechas en el servidor.",
+    "Cada decisión queda en decision_log y la traza en MLflow con el mismo trace_id."
+   ],
+   "fuera": "Panel de secretaría, correo a secretaría (vista 2), ingesta de políticas y servidor MCP",
+   "transversales": {
+    "identidad": [
+     "ruta",
+     "contexto"
+    ],
+    "secretos": "no existe: gestor de secretos; las claves entran por variables de entorno y .env.example solo trae nombres",
+    "configuracion": "bucle",
+    "observabilidad": "rastro",
+    "despliegue": "vista 2: componentes y dónde viven",
+    "gobierno": [
+     "rastro",
+     "verif"
+    ]
+   }
+  },
+  {
+   "nombre": "2 · Componentes y dónde viven",
+   "vista": "despliegue local",
+   "ancho": 1420,
+   "alto": 900,
+   "pregunta": "¿Qué corre en la laptop, qué corre en contenedores y qué se llama fuera?",
+   "groups": [
+    {
+     "id": "gnav",
+     "dim": "personas",
+     "label": "Navegador",
+     "x": 20,
+     "y": 340,
+     "w": 190,
+     "h": 170
+    },
+    {
+     "id": "gext",
+     "dim": "externo",
+     "label": "Proveedores (SaaS)",
+     "x": 240,
+     "y": 110,
+     "w": 860,
+     "h": 160
+    },
+    {
+     "id": "glap",
+     "dim": "ambiente",
+     "label": "Laptop macOS · 127.0.0.1",
+     "x": 240,
+     "y": 310,
+     "w": 860,
+     "h": 560,
+     "rotulo": "abajo-derecha"
+    },
+    {
+     "id": "gcom",
+     "dim": "red",
+     "label": "Compose",
+     "x": 260,
+     "y": 340,
+     "w": 820,
+     "h": 330,
+     "parent": "glap",
+     "rotulo": "abajo-derecha"
+    },
+    {
+     "id": "gvps",
+     "dim": "externo",
+     "label": "Opcional, no desplegado",
+     "x": 1130,
+     "y": 310,
+     "w": 240,
+     "h": 170
+    }
+   ],
+   "nodes": [
+    {
+     "id": "padre",
+     "name": "Padre o secretaría",
+     "func": "navegador local",
+     "x": 40,
+     "y": 380,
+     "parent": "gnav"
+    },
+    {
+     "id": "google",
+     "name": "Google",
+     "func": "inicio de sesión OAuth",
+     "x": 260,
+     "y": 150,
+     "parent": "gext"
+    },
+    {
+     "id": "jev",
+     "name": "Jev",
+     "func": "enrutador de intención",
+     "x": 470,
+     "y": 150,
+     "parent": "gext"
+    },
+    {
+     "id": "llm",
+     "name": "DeepSeek y Groq",
+     "func": "modelo principal y de respaldo",
+     "x": 680,
+     "y": 150,
+     "parent": "gext"
+    },
+    {
+     "id": "resend",
+     "name": "Resend",
+     "func": "correo, simulado por defecto",
+     "x": 890,
+     "y": 150,
+     "parent": "gext"
+    },
+    {
+     "id": "step",
+     "name": "step",
+     "func": "Next.js: portal y agente; :3000 en desarrollo, :3001 en Compose",
+     "x": 290,
+     "y": 380,
+     "w": 740,
+     "parent": "gcom"
+    },
+    {
+     "id": "lms",
+     "name": "lms-mock",
+     "func": "NestJS, Prisma y SQLite",
+     "x": 290,
+     "y": 520,
+     "parent": "gcom"
+    },
+    {
+     "id": "mlflow",
+     "name": "MLflow",
+     "func": "trazas OTLP con SQLite",
+     "x": 500,
+     "y": 520,
+     "parent": "gcom"
+    },
+    {
+     "id": "pg",
+     "name": "Postgres 17",
+     "func": "pgvector, RLS y roles separados",
+     "x": 710,
+     "y": 520,
+     "parent": "gcom"
+    },
+    {
+     "id": "ing",
+     "name": "ingesta",
+     "func": "Python, CLI que carga corpus/",
+     "x": 920,
+     "y": 520,
+     "parent": "gcom"
+    },
+    {
+     "id": "ollama",
+     "name": "Ollama",
+     "func": "bge-m3, 1024 dimensiones, en el host",
+     "x": 860,
+     "y": 740,
+     "parent": "glap"
+    },
+    {
+     "id": "vps",
+     "name": "VPS Hetzner",
+     "func": "Compose opcional (D13)",
+     "x": 1150,
+     "y": 370,
+     "parent": "gvps",
+     "sin_flechas": "opcional y no desplegado (D13); no hay nada que lo conecte hoy"
+    }
+   ],
+   "edges": [
+    {
+     "from": "padre",
+     "to": "step",
+     "tipo": "datos",
+     "label": "HTTP"
+    },
+    {
+     "from": "step",
+     "to": "google",
+     "tipo": "control",
+     "label": "OAuth",
+     "exit": [
+      0.061,
+      0
+     ],
+     "entry": [
+      0.5,
+      1
+     ]
+    },
+    {
+     "from": "step",
+     "to": "jev",
+     "tipo": "control",
+     "label": "intención",
+     "exit": [
+      0.345,
+      0
+     ],
+     "entry": [
+      0.5,
+      1
+     ]
+    },
+    {
+     "from": "step",
+     "to": "llm",
+     "tipo": "datos",
+     "label": "LLM",
+     "exit": [
+      0.628,
+      0
+     ],
+     "entry": [
+      0.5,
+      1
+     ]
+    },
+    {
+     "from": "step",
+     "to": "resend",
+     "tipo": "control",
+     "label": "correo",
+     "exit": [
+      0.912,
+      0
+     ],
+     "entry": [
+      0.5,
+      1
+     ]
+    },
+    {
+     "from": "step",
+     "to": "lms",
+     "tipo": "datos",
+     "label": "HTTP /v1",
+     "exit": [
+      0.101,
+      1
+     ],
+     "entry": [
+      0.5,
+      0
+     ]
+    },
+    {
+     "from": "step",
+     "to": "mlflow",
+     "tipo": "telemetria",
+     "label": "OTLP",
+     "exit": [
+      0.385,
+      1
+     ],
+     "entry": [
+      0.5,
+      0
+     ]
+    },
+    {
+     "from": "step",
+     "to": "pg",
+     "tipo": "datos",
+     "label": "SQL con RLS",
+     "exit": [
+      0.669,
+      1
+     ],
+     "entry": [
+      0.5,
+      0
+     ]
+    },
+    {
+     "from": "ing",
+     "to": "pg",
+     "tipo": "datos",
+     "exit": [
+      0,
+      0.5
+     ],
+     "entry": [
+      1,
+      0.5
+     ]
+    },
+    {
+     "from": "ing",
+     "to": "ollama",
+     "tipo": "datos",
+     "label": "embeddings",
+     "exit": [
+      0.1,
+      1
+     ],
+     "entry": [
+      0.5,
+      0
+     ]
+    }
+   ],
+   "badges": [
+    "padre",
+    "step",
+    "pg",
+    "ing",
+    "ollama",
+    "llm"
+   ],
+   "pasos": [
+    "El navegador entra por HTTP al portal; en desarrollo es :3000 y en Compose :3001.",
+    "step reúne la lógica del agente; habla con el LMS solo por HTTP y con los proveedores por HTTPS.",
+    "La base step vive en Postgres con pgvector, seguridad por filas y roles separados.",
+    "La ingesta es un CLI que inserta las políticas en Postgres.",
+    "Ollama corre en el host, fuera de Compose, y calcula los embeddings de la ingesta y de cada consulta.",
+    "El modelo principal es DeepSeek; Groq responde si el principal falla."
+   ],
+   "fuera": "Servidor MCP (stdio), Jev como servicio propio y el despliegue real en el VPS, que no existe",
+   "transversales": {
+    "identidad": "step",
+    "secretos": "no existe: gestor de secretos; variables de entorno por servicio",
+    "configuracion": "step",
+    "observabilidad": "mlflow",
+    "despliegue": "no existe: pipeline de despliegue; el VPS Hetzner es opcional y no está desplegado",
+    "gobierno": "pg"
+   }
+  }
+ ]
+}
